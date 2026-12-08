@@ -51,6 +51,7 @@ export function StatusPanel({
     startTransition(async () => {
       try {
         const res = await fetch('/api/status');
+        if (!res.ok) return;
         const data = (await res.json()) as { items: StatusItem[]; checkedAt: string };
         setItems(data.items);
         setLastChecked(data.checkedAt);

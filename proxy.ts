@@ -4,22 +4,26 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { SESSION_COOKIE, shouldRefresh, verifySessionToken, createSessionToken } from '@/lib/auth/session';
 
+// Matched as the path itself or a sub-path, so '/api/capture-x' is not public.
+const PUBLIC_PREFIXES = [
+  '/api/capture',
+  '/api/ingest',
+  '/api/cron',
+  '/api/collector',
+  '/api/agent-inbox',
+  '/api/routine/count',
+  '/api/telegram/webhook',
+  '/api/google/sync',
+  '/api/google/waiting',
+  '/api/google/mail-triage',
+  '/api/trading/brief',
+];
+
 function isPublicPath(pathname: string): boolean {
   return (
-    pathname === '/login' ||
     pathname === '/privacy' ||
     pathname === '/terms' ||
-    pathname.startsWith('/api/capture') ||
-    pathname.startsWith('/api/ingest') ||
-    pathname.startsWith('/api/cron/') ||
-    pathname.startsWith('/api/collector/') ||
-    pathname.startsWith('/api/agent-inbox') ||
-    pathname.startsWith('/api/routine/count') ||
-    pathname.startsWith('/api/telegram/webhook') ||
-    pathname.startsWith('/api/google/sync') ||
-    pathname.startsWith('/api/google/waiting') ||
-    pathname.startsWith('/api/google/mail-triage') ||
-    pathname.startsWith('/api/trading/brief') ||
+    PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`)) ||
     pathname === '/manifest.webmanifest' ||
     pathname === '/favicon.ico' ||
     pathname === '/apple-icon' ||
@@ -45,17 +49,20 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  if (isPublicPath(pathname)) return NextResponse.next();
-
   const secret = process.env.SESSION_SECRET as string;
-  const token = request.cookies.get(SESSION_COOKIE)?.value;
-  const info = token ? await verifySessionToken(token, secret) : null;
 
   if (pathname === '/login') {
     // Already signed in — no need to show the login page again.
+    const token = request.cookies.get(SESSION_COOKIE)?.value;
+    const info = token ? await verifySessionToken(token, secret) : null;
     if (info) return NextResponse.redirect(new URL('/', request.url));
     return NextResponse.next();
   }
+
+  if (isPublicPath(pathname)) return NextResponse.next();
+
+  const token = request.cookies.get(SESSION_COOKIE)?.value;
+  const info = token ? await verifySessionToken(token, secret) : null;
 
   if (!info) {
     const loginUrl = new URL('/login', request.url);

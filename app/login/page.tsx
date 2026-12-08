@@ -1,5 +1,6 @@
 import { LayoutDashboard } from 'lucide-react';
 import { LoginForm } from '@/components/login-form';
+import { safeNext } from '@/lib/logic/safe-next';
 
 interface SearchParams {
   next?: string;
@@ -19,7 +20,7 @@ export default async function LoginPage({
           <LayoutDashboard size={28} className="text-accent" />
           <h1 className="text-lg font-semibold">Command Center</h1>
         </div>
-        <LoginForm next={next && next.startsWith('/') ? next : '/'} />
+        <LoginForm next={safeNext(next)} />
         <p className="text-center text-xs text-foreground/40">이 기기에서 90일간 로그인이 유지돼요.</p>
       </div>
     </div>
