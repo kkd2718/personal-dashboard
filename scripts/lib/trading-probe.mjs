@@ -1,17 +1,11 @@
-// Plain JS, Node >=18. Re-implements lib/status/trading.ts's GET-only probe logic
+// Plain JS, Node >=18. Re-implements lib/status/trading.ts + lib/logic/trading-daemon.ts's GET-only probe logic
 // for the standalone collector process (which can't import .ts files). Never POSTs.
 
 // Background job — latency is irrelevant, and /api/overview can take several seconds
 // on its first call after idle (it rebuilds totals from journal files).
 const TIMEOUT_MS = 10000;
 
-function addDaysToDateStr(dateStr, n) {
-  const d = new Date(`${dateStr.slice(0, 10)}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
-
-/** '2026-07-31' -> '7월 31일' (mirrors lib/status/trading.ts's formatDateKo). */
+/** '2026-07-31' -> '7월 31일' (mirrors lib/logic/trading-daemon.ts's formatDateKo). */
 function formatDateKo(dateStr) {
   if (!dateStr) return '알 수 없음';
   const [, m, d] = dateStr.slice(0, 10).split('-').map(Number);
@@ -26,6 +20,42 @@ function sinceLabel(lastRun, today) {
   );
   if (days < 14) return `${Math.max(days, 0)}일째`;
   return `${Math.floor(days / 7)}주째`;
+}
+
+/**
+ * Daemon status items (mirrors lib/logic/trading-daemon.ts). Trusts the dashboard's `status`
+ * ('ok' | 'pending' | 'warning'); without it only the next_due < today rule applies.
+ */
+export function daemonStatusItems(daemons, alerts, today, href) {
+  const items = [];
+  for (const d of daemons) {
+    if (d.dormant && d.dormant_until && d.dormant_until > today) {
+      items.push({
+        id: `trading:dormant:${d.label}`,
+        severity: 'info',
+        source: 'trading',
+        projectId: 'p-trading-system',
+        title: `${d.label} ${formatDateKo(d.dormant_until)} 시작 예정`,
+        detail: null,
+        href,
+      });
+      continue;
+    }
+    if (d.status === 'pending' || d.status === 'ok') continue;
+    const delayed = d.status === 'warning' || (d.next_due != null && d.next_due < today);
+    if (!delayed) continue;
+    if (alerts.some((a) => a.message.includes(d.label))) continue;
+    items.push({
+      id: `trading:daemon:${d.label}`,
+      severity: 'warn',
+      source: 'trading',
+      projectId: 'p-trading-system',
+      title: `${d.label} 데몬이 ${sinceLabel(d.last_run, today)} 안 돌았어요`,
+      detail: `마지막 ${formatDateKo(d.last_run)} · 예정 ${formatDateKo(d.next_due)}`,
+      href,
+    });
+  }
+  return items;
 }
 
 const NUMBER = /\d+(?:[.,]\d+)*/g;
@@ -109,36 +139,7 @@ export async function tradingStatus(baseUrl, today) {
       });
     }
 
-    for (const d of health?.daemons ?? []) {
-      // Deliberately paused until a start date (e.g. IB+VR until 10/1): not "silent for
-      // N weeks" — say when it starts instead.
-      if (d.dormant && d.dormant_until && d.dormant_until > today) {
-        items.push({
-          id: `trading:dormant:${d.label}`,
-          severity: 'info',
-          source: 'trading',
-          projectId: 'p-trading-system',
-          title: `${d.label} ${formatDateKo(d.dormant_until)} 시작 예정`,
-          detail: null,
-          href: baseUrl,
-        });
-        continue;
-      }
-      const overdue = d.next_due != null && d.next_due < today;
-      const stale = d.last_run != null && d.next_due != null && d.last_run < addDaysToDateStr(d.next_due, -3);
-      const alreadyAlerted = (alerts?.alerts ?? []).some((a) => a.message.includes(d.label));
-      if ((overdue || stale) && !alreadyAlerted) {
-        items.push({
-          id: `trading:daemon:${d.label}`,
-          severity: 'warn',
-          source: 'trading',
-          projectId: 'p-trading-system',
-          title: `${d.label} 데몬이 ${sinceLabel(d.last_run, today)} 안 돌았어요`,
-          detail: `마지막 ${formatDateKo(d.last_run)} · 예정 ${formatDateKo(d.next_due)}`,
-          href: baseUrl,
-        });
-      }
-    }
+    items.push(...daemonStatusItems(health?.daemons ?? [], alerts?.alerts ?? [], today, baseUrl));
 
     if (overview) {
       const real = overview.grand_total?.real_total_krw;
