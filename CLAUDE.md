@@ -190,5 +190,8 @@ project's DB password isn't always available/known. Setup scripts (`db:*`, `tele
 - Collector/hook scripts (`scripts/collector.mjs`, `cc-inbox.mjs`, `routine-count.mjs`, `scripts/lib/*.mjs`) must run on WSL's
   Node 18: no `import.meta.dirname/filename`, `--env-file`, TS stripping or import attributes; env via `scripts/lib/env.mjs`.
   `.mjs` copies of app logic (`status-items.mjs`, `trading-probe.mjs`) change together with their TS source + a parity test.
+- Enforced by tests, not comments: `lib/auth/route-auth.test.ts` (new bearer route => add to `PUBLIC_PREFIXES` in
+  `proxy.ts`), `lib/auth/actions-auth.test.ts` (server actions `await requireUser()` first), `lib/logic/mirror-parity.test.ts`.
+  `.claude/settings.json` runs `scripts/comment-hook.mjs` (advisory) after edits that add citation-style comments.
 - UI: dark mode never fills a solid color slab (3px left border + tinted text); relative time via `relTime` (never raw
   hours), absolute dates `M월 D일`. Each integration writes `app_meta integration:<name>` (read by settings 연동 상태).

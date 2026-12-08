@@ -1,9 +1,8 @@
 {
-  "updatedAt": "2026-12-08T10:25:00+09:00",
-  "focus": "트레이딩 데몬 오경보 수정 배포, 코드 주석 정리 계획 중",
+  "updatedAt": "2026-12-08T10:45:00+09:00",
+  "focus": "주석 정리 + 규칙 테스트/훅 강제 + proxy 공개 경로 강화 배포",
   "next": [
-    "코드 주석 정리: Opus 계획 → Sonnet 구현 → 리뷰 → 커밋",
-    "주석 정리 계획의 훅/테스트 강제 후보 사용자 승인",
+    "새 세션에서 주석 위생 훅(PostToolUse) 실제 동작 확인",
     "트레이딩 세션: pending 장기화 시 warning 전환 또는 sync_stale 경고 확인",
     "다음 프로젝트 세션 Stop 때 push-status 실반영 확인",
     "(선택) 두 Apps Script에 새 Code.gs 재붙여넣기 — 답장 대기 첨부명 제거(서버에서 이미 차단)",
@@ -12,6 +11,14 @@
   ],
   "blockers": [],
   "done": [
+    {
+      "date": "2026-12-08",
+      "text": "라우트 인증·server action requireUser·.mjs 동일성 테스트, 주석 위생 훅, proxy 공개 경로 정확 매칭, /api/status 인증, login next 외부 이동 차단(b8348c1)"
+    },
+    {
+      "date": "2026-12-08",
+      "text": "코드 주석 정리(128파일, 실행 코드 동일 검증) + 공통 규칙 CLAUDE.md 이전(6d80ace)"
+    },
     {
       "date": "2026-12-08",
       "text": "트레이딩 데몬 경고를 /api/health status 기준으로(pending·휴장 오경보 제거, TS·수집기 동일성 테스트, 1586c66)"
@@ -43,14 +50,6 @@
     {
       "date": "2026-10-21",
       "text": "브리핑 분리 + VM accounts → trading:summary 수신 배포(1393a17)"
-    },
-    {
-      "date": "2026-10-18",
-      "text": "최종 버그 점검 수정 배포 — 답장 대기 발췌 첨부명 제거, 메일 요약 12초 예산, 브리핑·저녁 크론 부분 실패 내성, 긴 메시지 분할"
-    },
-    {
-      "date": "2026-10-18",
-      "text": "매크로 수신 스키마 수정(21개 묶음 저장 확인), /send·/remind·/reminds(구글 캘린더 알림) 배포"
     }
   ],
   "checklist": [
@@ -303,9 +302,15 @@
     },
     {
       "text": "코드 주석 정리 + 핵심 규칙 CLAUDE.md 이전",
-      "status": "doing",
+      "status": "done",
       "section": "대시보드",
       "owner": "agent"
+    },
+    {
+      "text": "주석 위생 훅 실제 세션에서 동작 확인",
+      "status": "todo",
+      "section": "대시보드",
+      "owner": "me"
     }
   ]
 }
