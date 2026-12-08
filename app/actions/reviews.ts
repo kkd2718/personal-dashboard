@@ -44,7 +44,7 @@ export async function updateReviewAction(input: unknown): Promise<ReviewJob> {
   return review;
 }
 
-// --- review candidates (phase 3: detected from Gmail via POST /api/google/sync) ---
+// --- review candidates ---
 
 /** Accepts a detected candidate into the ReviewJob pipeline — creates a new job or
  * updates an existing one sharing the same manuscriptId (see lib/logic/review-candidates.ts).
@@ -84,7 +84,7 @@ export async function dismissReviewCandidateAction(candidateId: string): Promise
   return candidate;
 }
 
-/** Undo for the 무시 toast (ux-advice.md §4.4) — puts a dismissed candidate back to pending. */
+/** Undo for the 무시 toast — puts a dismissed candidate back to pending. */
 export async function undoDismissReviewCandidateAction(candidateId: string): Promise<ReviewCandidate> {
   await requireUser();
   const candidate = await getRepo().updateReviewCandidate(candidateId, { status: 'pending' });
@@ -105,7 +105,7 @@ export async function updateReviewCandidateDueDateAction(input: unknown): Promis
   return candidate;
 }
 
-// --- revision candidates (Addendum A: forwarded editorial decision letters) ---
+// --- revision candidates ---
 
 const acceptRevisionSchema = z.object({
   candidateId: z.string().min(1),

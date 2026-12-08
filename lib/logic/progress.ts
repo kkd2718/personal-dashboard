@@ -24,7 +24,7 @@ export function projectProgress(projectId: string, tasks: TaskLite[]): Progress 
   return progress(tasks.filter((t) => t.projectId === projectId));
 }
 
-/** Progress derived from the collector's markdown backlog count (phase 2a), or null if absent. */
+/** Progress derived from the collector's markdown backlog count, or null if absent. */
 export function backlogProgress(activity: ProjectActivity | undefined): Progress | null {
   const open = activity?.metrics.backlogOpen;
   const done = activity?.metrics.backlogDone;
@@ -61,7 +61,7 @@ export function labeledBarText(b: LabeledProgress): string {
   return `${b.label} ${b.pct ?? 0}%`;
 }
 
-/** Korean progress copy (ux-advice.md §6): never "0/1 (0%)". Below 3 tasks say the
+/** Korean progress copy: never "0/1 (0%)". Below 3 tasks say the
  * count only; at 3+ show the completed/total fraction. */
 export function progressLabel(p: Progress): string {
   if (p.total < 3) return `할 일 ${p.total}개`;

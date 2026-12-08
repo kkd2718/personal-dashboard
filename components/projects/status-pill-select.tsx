@@ -20,7 +20,7 @@ const STATUS_TONE: Record<Project['status'], 'success' | 'warn' | 'accent' | 'ne
   archived: 'neutral',
 };
 
-/** Header status pill that's also an inline `<select>` (ux-advice.md §5.4 wireframe). */
+/** Header status pill that's also an inline `<select>`. */
 export function StatusPillSelect({ project }: { project: Project }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();

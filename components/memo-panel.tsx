@@ -19,7 +19,7 @@ function firstLine(body: string): string {
   return stripTokens(body).split('\n')[0] ?? '';
 }
 
-/** Home "메모" strip: compact recent-notes list, click-through to /memo (§5.1). No
+/** Home "메모" strip: compact recent-notes list, click-through to /memo. No
  * filters or per-row controls here — those live on the full /memo page. */
 export function MemoPanel({
   notes,
@@ -29,7 +29,7 @@ export function MemoPanel({
 }: {
   notes: Note[];
   projects: Project[];
-  /** Max rows shown (5 on the old strip, 12 in the home 메모 lane, PLAN_HOME2.md §Lanes 4). */
+  /** Max rows shown. */
   limit?: number;
   /** Drops the outer card chrome + header when embedded in the home 메모 lane —
    * the lane card supplies its own title/count/"전체 →". */

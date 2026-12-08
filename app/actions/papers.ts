@@ -78,7 +78,7 @@ const revisionDeadlineSchema = z.object({
   dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD 형식이어야 합니다'),
 });
 
-/** "+ 리비전 마감" shortcut in the paper detail panel (ux-advice.md §5.5): creates a
+/** "+ 리비전 마감" shortcut in the paper detail panel: creates a
  * `kind: 'paper'` Deadline linked to this paper. Lives here (not app/actions/deadlines.ts,
  * owned by another slice) since it's just a thin wrapper over the existing repo method. */
 export async function createRevisionDeadlineAction(input: unknown): Promise<Deadline> {

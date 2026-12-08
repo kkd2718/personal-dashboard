@@ -1,5 +1,5 @@
 // Server-only. Shared note-creation path for POST /api/capture (iOS Shortcut) and
-// the Telegram webhook (phase 2b) — one implementation, only `source` differs.
+// the Telegram webhook — one implementation, only `source` differs.
 import { getRepo } from '@/lib/repo';
 import { captureNoteInput } from '@/lib/logic/capture';
 import { tagCounts } from '@/lib/logic/notes';

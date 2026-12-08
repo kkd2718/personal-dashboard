@@ -100,7 +100,7 @@ export default async function HomePage({
     projectsP.then((p) => getStatusPanelData(repo, p)),
   ]);
   // Details for the distinct project ids behind the queue lane's active projects or a
-  // paper (§4: home lanes prefer the checklist line); projectDue sees every project's.
+  // paper; projectDue sees every project's.
   const allDetails = detailsByProjectId(rawDetails);
   const detailProjectIds = [
     ...new Set([
@@ -180,7 +180,7 @@ export default async function HomePage({
         </div>
       </div>
 
-      {/* Mobile: capture happens via the bottom-nav FAB (§2) and the 메모 lane's own
+      {/* Mobile: capture happens via the bottom-nav FAB and the 메모 lane's own
           box, not a header box. */}
       <div className="hidden md:block">
         <QuickCapture projects={activeProjects} existingTags={tagCounts(notes)} />

@@ -1,5 +1,4 @@
-// Intent/target questions for Jev and the decision rule over its answers
-// (docs/PLAN_AX.md §6). Pure.
+// Intent/target questions for Jev and the decision rule over its answers. Pure.
 import type { Candidate } from '@/lib/logic/ax-candidates';
 import type { Project } from '@/lib/types';
 import { weekdayOf } from '@/lib/logic/dates';

@@ -1,11 +1,5 @@
-// Next 16 proxy (renamed from middleware, see node_modules/next/dist/docs/.../proxy.md).
-// Gates every route except the public/bearer-token ones (capture, ingest, cron,
-// collector/config, agent-inbox, telegram webhook, google sync/waiting) behind a signed session
-// cookie (single-user app password — see lib/auth/{session,password}.ts). In
-// local mode (no APP_PASSWORD/SESSION_SECRET) this is a no-op — auth is skipped
-// entirely and LocalRepo behaves exactly as in phase 1a/1c/1d. A production
-// deploy with Supabase configured but auth env missing refuses to serve rather
-// than running open.
+// Next 16 proxy (formerly middleware). Session-cookie gate for every route outside isPublicPath();
+// no-op without APP_PASSWORD+SESSION_SECRET; prod+Supabase without them -> 500, never open.
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { SESSION_COOKIE, shouldRefresh, verifySessionToken, createSessionToken } from '@/lib/auth/session';
@@ -85,8 +79,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Exclude Next internals and static assets; everything else goes through the check above
-    // (which itself allow-lists /login, /api/capture, /api/ingest, /api/cron/*).
+    // Exclude Next internals and static assets; isPublicPath() handles the rest.
     '/((?!_next/static|_next/image|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',
   ],
 };

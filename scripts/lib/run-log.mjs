@@ -1,4 +1,4 @@
-// Plain JS, Node >=18. One-line-per-run log for the collector (.data/collector.log).
+// One-line-per-run log for the collector (.data/collector.log).
 import { appendFile, mkdir, rename, stat } from 'node:fs/promises';
 import path from 'node:path';
 

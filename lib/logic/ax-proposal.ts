@@ -19,7 +19,7 @@ export type Proposal =
   | { kind: 'deadline_reschedule'; deadlineId: string; title: string; from: string; to: string; dueTime?: string }
   | { kind: 'calendar_event'; events: NewEvent[] }
   | { kind: 'waiting_reply'; title: string; projectId: string | null; match: { from?: string; subject?: string }; nudgeAfterDays: number; taskId?: string | null; deadlineId?: string | null }
-  // /ask only (docs/PLAN_ASK.md §4)
+  // /ask only
   | { kind: 'send_memo'; projectId: string; projectName: string; body: string }
   | { kind: 'deadline_create'; title: string; dueDate: string; dueTime: string | null; projectId: string | null; deadlineKind: DeadlineKind };
 

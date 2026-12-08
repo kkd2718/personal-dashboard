@@ -1,7 +1,6 @@
 'use client';
 
-// CareNote-style month calendar for the project history panel (PLAN_CARENOTE.md
-// Addendum B). Mirrors CareNote's own MonthGrid/DayCell/DayPanel (read only,
+// CareNote-style month calendar for the project history panel. Mirrors CareNote's own MonthGrid/DayCell/DayPanel (read only,
 // aesthetics-tracker/components/calendar/*) using this repo's own date helpers,
 // tokens and CareDaySection — nothing persisted dashboard-side, nothing imported
 // across repos.

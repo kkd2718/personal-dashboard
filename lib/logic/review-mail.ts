@@ -1,9 +1,9 @@
-// Pure Gmail review-invitation detector (phase 3). No repo/network access — the
+// Pure Gmail review-invitation detector. No repo/network access — the
 // mail body itself is only ever passed in and read here; callers must never
 // persist it (only the parsed fields + a short snippet, see lib/google/sync.ts).
 import { addDaysStr } from '@/lib/logic/dates';
 
-// 'revision' (Addendum A): editorial decision letters on the user's own paper
+// 'revision': editorial decision letters on the user's own paper
 // asking for major/minor revision — wanted, unlike plain accept/reject/received
 // notices (which stay null, see NEGATIVE_PATTERNS below).
 export type ReviewMailKind = 'invitation' | 'reminder' | 'confirmation' | 'completed' | 'revision' | 'other';
@@ -81,7 +81,7 @@ const INVITATION_PATTERNS: RegExp[] = [
 
 const REVIEW_RELATED = /\breview(?:er|ing)?\b|심사/i;
 
-// Addendum A: forwarded editorial decision letters asking for a revision — these
+// Forwarded editorial decision letters asking for a revision — these
 // would otherwise match the "decision on your manuscript" negative pattern below,
 // so revision is detected first and short-circuits the negative-class check.
 const REVISION_PATTERNS: RegExp[] = [

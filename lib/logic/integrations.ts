@@ -1,7 +1,7 @@
 import { relTime } from '@/lib/logic/dates';
 
-/** Shape written to app_meta['integration:<name>'] (docs/PLAN_UX.md decision 3):
- * collector -> /api/ingest, google:<account> -> /api/google/sync,
+/** Shape written to app_meta['integration:<name>']. Read by the settings 연동 상태 rows.
+ * Writers: collector -> /api/ingest, google:<account> -> /api/google/sync,
  * obsidian -> /api/capture (source obsidian), telegram -> webhook/digest sends. */
 export interface IntegrationMeta {
   at: string; // ISO timestamp of last successful activity
@@ -15,7 +15,7 @@ export interface IntegrationRowInfo {
   sentence: string; // ready-to-render Korean line, relTime already applied
 }
 
-/** Staleness thresholds in hours (ux-advice.md §5.8). Telegram has no threshold —
+/** Staleness thresholds in hours. Telegram has no threshold —
  * it's event-driven (webhook/digest), so any known `at` reads as ok. */
 const STALE_HOURS: Record<string, number | null> = {
   collector: 3,
@@ -57,8 +57,7 @@ export function googleAccountsFromMeta(prefixed: Record<string, unknown>): Recor
 }
 
 /** Google accounts whose Apps Script hasn't synced for `hours` (it runs in Google's cloud
- * hourly, so a gap means a missing trigger or expired authorization — 2026-10: unnoticed
- * for 10 days). Returns e.g. `['main (10일 전)']`, oldest first. */
+ * hourly, so a gap means a missing trigger or expired authorization). Returns e.g. `['main (10일 전)']`, oldest first. */
 export function staleGoogleAccounts(
   prefixed: Record<string, unknown>,
   nowIso: string,

@@ -1,6 +1,6 @@
 'use client';
 
-// CareNote section of the calendar's DayPopover (PLAN_CARENOTE.md §2). Everything
+// CareNote section of the calendar's DayPopover. Everything
 // here lives in the parent's in-memory month state — nothing is persisted
 // dashboard-side.
 import { useState } from 'react';
@@ -17,7 +17,7 @@ interface Props {
   loading: boolean;
   error: string | null;
   onChanged: (updatedRecords: CareRecord[]) => void;
-  /** Wider record set for series suggestion (PLAN_CARENOTE.md Addendum B) — the
+  /** Wider record set for series suggestion — the
    * month calendar has every loaded record on hand and passes it here so
    * suggestSeries can look past this single day. Falls back to `records` (the
    * calendar DayPopover only ever loads one day's records at a time). */

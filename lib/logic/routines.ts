@@ -1,4 +1,4 @@
-// Daily study routines (PLAN_ROUTINES.md). Pure logic, framework-free.
+// Daily study routines. Pure logic, framework-free.
 import { addDaysStr } from '@/lib/logic/dates';
 
 export interface RoutineItem {

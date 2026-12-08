@@ -48,11 +48,7 @@ export async function gitStatus(projects: Project[]): Promise<StatusItem[]> {
   const items: StatusItem[] = [];
   const dirtyNames: string[] = [];
   const today = todayKST();
-  // Fetched once so the WSL-only bootstrap branch below can tell whether the phase-2a
-  // PC collector (scripts/collector.mjs, hourly) already owns this project's row —
-  // see the ux-advice.md decision 6 bug: this probe used to overwrite that row with a
-  // bare `{wsl:'1'}` on every page load (far more often than the hourly collector),
-  // wiping out the collector's backlogOpen/backlogDone metrics every time.
+  // The hourly collector owns rows it wrote; only bootstrap a WSL-only project that has none (overwriting wiped its backlog metrics).
   const existingActivity = new Map((await repo.listProjectActivity()).map((a) => [a.projectId, a]));
 
   await Promise.all(

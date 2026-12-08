@@ -23,8 +23,7 @@ export function AccountStrip({
   today: string;
   now: string;
 }) {
-  // DCA accounts report P&L since the dashboard first saw them (owner decision
-  // 2026-09-27: that is the return basis), so the strip names the baseline once.
+  // DCA accounts report P&L since the dashboard first saw them, so the strip names that baseline once.
   const baselines = summary
     ? [...new Set(summary.accounts.filter((a) => a.cumReturnPct === null && a.sinceBaselinePct != null && a.baselineDate).map((a) => a.baselineDate!))]
     : [];

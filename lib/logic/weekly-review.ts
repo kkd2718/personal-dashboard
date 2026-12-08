@@ -1,4 +1,4 @@
-// Sunday weekly review (docs/PLAN_AX.md §8): what slipped, what went stale, which
+// Sunday weekly review: what slipped, what went stale, which
 // deadlines cluster next week. Pure.
 import { addDaysStr, dday, kstDateTime, weekdayOf } from '@/lib/logic/dates';
 import { encodeCallback } from '@/lib/logic/ax-proposal';

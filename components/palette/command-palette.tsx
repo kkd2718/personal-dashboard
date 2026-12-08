@@ -28,9 +28,9 @@ function toggleTheme() {
 }
 
 /**
- * ⌘K palette (ux-advice.md §4.1). `indexEntries` is the static server-built index
+ * ⌘K palette. `indexEntries` is the static server-built index
  * (pages/projects/papers/reviews); action/create rows are added here since they
- * need client-only handlers. No search API, no cmdk dependency (plan §7).
+ * need client-only handlers. No search API, no cmdk dependency.
  */
 export function CommandPalette({
   open,

@@ -22,8 +22,7 @@ const STATUS_LABEL: Record<Project['status'], string> = {
   archived: '보관됨',
 };
 
-// Dark mode never fills a solid color slab (ux-advice.md §3): a 3px left border +
-// tinted text on the surface color instead, light mode keeps the soft filled pill.
+// Dark: 3px left border + tinted text, never a solid fill (CLAUDE.md UI rule).
 const STATUS_COLOR: Record<Project['status'], string> = {
   active: 'bg-emerald-100 text-emerald-700 dark:rounded-md dark:border-l-[3px] dark:border-success dark:bg-success-soft dark:text-success',
   paused: 'bg-amber-100 text-amber-700 dark:rounded-md dark:border-l-[3px] dark:border-warn dark:bg-warn-soft dark:text-warn',

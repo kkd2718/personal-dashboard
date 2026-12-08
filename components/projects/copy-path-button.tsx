@@ -5,7 +5,7 @@ import { Copy } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
 
 /** Copies `path` to the clipboard — the only place it's ever exposed (tooltip only,
- * never printed on the page, ux-advice.md §5.4). */
+ * never printed on the page). */
 export function CopyPathButton({ path }: { path: string }) {
   const [copied, setCopied] = useState(false);
   const { show } = useToast();

@@ -1,4 +1,5 @@
-// CareNote workspace API types (PLAN_CARENOTE.md §1). Fixed contract from CareNote's M24 —
+// Spec: docs/PLAN_CARENOTE.md
+// CareNote workspace API types. Fixed contract from CareNote's M24 —
 // don't rename fields to match this repo's style.
 
 export type CategoryKey = 'laser' | 'lifting' | 'booster' | 'botox' | 'filler' | 'etc';

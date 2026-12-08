@@ -1,4 +1,4 @@
-// Read-only dashboard tools for /ask (docs/PLAN_ASK.md §3.3). Every input is zod-validated,
+// Read-only dashboard tools for /ask. Every input is zod-validated,
 // outputs are compact and carry ids. Nothing here writes, and nothing reads env, tokens,
 // arbitrary meta keys, trading accounts or `#비공개` memos.
 import type Anthropic from '@anthropic-ai/sdk';

@@ -1,4 +1,4 @@
-/** Shimmering placeholder block for loading.tsx silhouettes (ux-advice.md §4.5). */
+/** Shimmering placeholder block for loading.tsx silhouettes. */
 export function Skeleton({ className = '' }: { className?: string }) {
   return (
     <div

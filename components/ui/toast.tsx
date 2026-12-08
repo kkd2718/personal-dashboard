@@ -37,7 +37,7 @@ const TONE: Record<Variant, string> = {
 };
 
 /**
- * Global toast host (ux-advice.md §4.4): bottom-center on desktop, above the
+ * Global toast host: bottom-center on desktop, above the
  * mobile bottom nav. At most one visible at a time; pauses its timer on hover.
  */
 export function ToastProvider({ children }: { children: ReactNode }) {

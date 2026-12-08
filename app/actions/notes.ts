@@ -55,7 +55,7 @@ export async function assignNoteToProjectAction(id: string, projectId: string): 
   return updateNoteAction({ id, projectId, status: 'filed' });
 }
 
-/** Dispatches a memo into its project's SessionStart inbox (phase 2a): status -> 'sent'. */
+/** Dispatches a memo into its project's SessionStart inbox: status -> 'sent'. */
 export async function sendNoteToProjectAction(id: string): Promise<Note> {
   return updateNoteAction({ id, status: 'sent' });
 }

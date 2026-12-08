@@ -1,4 +1,4 @@
-// Core data model. Same shape is mirrored in SQL for phase 1b (Supabase).
+// Core data model. Mirrored in supabase/migrations/*.sql and lib/repo/mappers.ts.
 
 import type { StatusItem } from '@/lib/status/types';
 
@@ -23,7 +23,7 @@ export interface Project {
   links: LinkRef[];
   paths: string[]; // Windows or WSL paths, e.g. 'C:\\Users\\...\\trading-system', '/home/.../amgi'
   aliases: string[]; // extra @-mention names (e.g. Korean nicknames), matched like slug/name
-  backlogGlobs: string[]; // relative to paths[0], e.g. ['docs/BACKLOG.md'] (phase 2a collector)
+  backlogGlobs: string[]; // relative to paths[0], e.g. ['docs/BACKLOG.md']
   pinned: boolean;
   sort: number;
   color: string; // tailwind palette key, e.g. 'blue', 'emerald' — accent for calendar/cards
@@ -46,8 +46,7 @@ export interface Milestone {
 
 export type TaskStatus = 'todo' | 'doing' | 'done';
 
-/** Who is responsible: the user, or a Claude agent session (phase 2 delivers these via a
- * SessionStart hook into that project's session; in 1d the user still ticks them manually). */
+/** 'agent' tasks are delivered into that project's Claude session by the SessionStart hook (scripts/cc-inbox.mjs). */
 export type Assignee = 'me' | 'agent';
 
 export interface Task {
@@ -60,14 +59,14 @@ export interface Task {
   dueDate: string | null; // 'YYYY-MM-DD'
   doneAt: string | null;
   assignee: Assignee; // default 'me'
-  deliveredAt: string | null; // set on first agent-inbox delivery (phase 2a), agent tasks only
+  deliveredAt: string | null; // set on first agent-inbox delivery, agent tasks only
   sort: number; // dense per (projectId, status)
   createdAt: string;
   updatedAt: string;
 }
 
 /**
- * Machine-written project telemetry (collector, phase 2). Kept separate from
+ * Machine-written project telemetry (collector). Kept separate from
  * Project so the collector never clobbers user edits. One row per project,
  * upserted wholesale on each collection run.
  */
@@ -176,14 +175,14 @@ export interface Note {
   date: string | null; // 'YYYY-MM-DD': memo pinned to a calendar day
   pinned: boolean;
   source: 'web' | 'share' | 'shortcut' | 'telegram' | 'obsidian' | 'gmail' | 'collector';
-  deliveredAt: string | null; // set when dispatched to a project's .claude/inbox.md (phase 2)
+  deliveredAt: string | null; // set when dispatched to a project's .claude/inbox.md
   taskId: string | null; // set when converted to a Task via convertNoteToTask
   externalId: string | null; // idempotency key for machine imports (e.g. 'obsidian:<sha1>')
   createdAt: string;
   updatedAt: string;
 }
 
-/** Google Calendar event mirror (phase 3, one-way sync via Apps Script -> /api/google/sync).
+/** Google Calendar event mirror.
  * Dates/times are already converted to Asia/Seoul on the server before storage. */
 export interface CalendarEvent {
   id: string; // '<account>:<calendarId>:<eventId>'
@@ -198,14 +197,14 @@ export interface CalendarEvent {
   updatedAt: string;
 }
 
-// 'revision' (Addendum A): an editorial decision letter on the user's own paper
+// 'revision': an editorial decision letter on the user's own paper
 // asking for major/minor revision — forwarded from the amc account, wanted (unlike
 // plain accept/reject/received notices, which stay null in the parser).
 // 'completed': the journal's thank-you after the user submitted a review.
 export type ReviewCandidateKind = 'invitation' | 'reminder' | 'confirmation' | 'completed' | 'revision' | 'other';
 export type ReviewCandidateStatus = 'pending' | 'accepted' | 'dismissed';
 
-/** A Gmail message that looks like a reviewer assignment (phase 3, detected by
+/** A Gmail message that looks like a reviewer assignment (detected by
  * lib/logic/review-mail.ts, never stores the mail body — only parsed fields + a
  * short snippet). */
 export interface ReviewCandidate {
@@ -224,7 +223,7 @@ export interface ReviewCandidate {
   link: string | null;
   status: ReviewCandidateStatus;
   reviewId: string | null; // set on accept (kind !== 'revision')
-  revisionType: 'major' | 'minor' | null; // kind === 'revision' only (Addendum A)
+  revisionType: 'major' | 'minor' | null; // kind === 'revision' only
   createdAt: string;
   updatedAt: string;
 }
@@ -248,7 +247,7 @@ export interface Db {
   reviewCandidates: ReviewCandidate[];
   statusSnapshot: StatusSnapshot | null;
   heartbeatAt: string | null;
-  meta: Record<string, unknown>; // generic key/value store (phase 2b: telegram digest idempotency)
+  meta: Record<string, unknown>; // generic key/value store: telegram digest idempotency
 }
 
 /** Cloud-safe account summary from the local trading dashboard (collector -> ingest ->
@@ -282,7 +281,7 @@ export interface CcChecklistItem {
   due?: string | null;
 }
 
-/** docs/cc-status.json, written by a managed project's own Claude session (Post-3 polish). */
+/** docs/cc-status.json, written by a managed project's own Claude session. */
 export interface CcStatus {
   updatedAt: string | null;
   focus: string | null;

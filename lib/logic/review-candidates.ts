@@ -1,5 +1,5 @@
 // Pure decision logic for accepting a detected review-mail candidate into the
-// ReviewJob pipeline, or (Addendum A) a revision letter into the Paper pipeline.
+// ReviewJob pipeline, or a revision letter into the Paper pipeline.
 // No repo access — app/actions/reviews.ts calls repo methods based on these decisions.
 import type { Paper, ReviewCandidate, ReviewJob, ReviewStatus, SubmissionDecision } from '@/lib/types';
 import { absoluteDateLabel, dday, ddayLabel } from '@/lib/logic/dates';
@@ -62,7 +62,7 @@ export function acceptButtonLabel(candidate: ReviewCandidate, reviews: ReviewJob
   return findExistingReview(candidate, reviews) ? '기존 리뷰 갱신' : '추가';
 }
 
-// --- revision candidates (Addendum A): the amc account forwards editorial decision
+// --- revision candidates: the amc account forwards editorial decision
 // letters on the user's own papers — accepting one sets that Paper's latest
 // submission decision and creates a matching Deadline, instead of touching ReviewJob. ---
 
@@ -116,7 +116,7 @@ function ddayText(n: number): string {
   return n === 0 ? '오늘' : ddayLabel(n);
 }
 
-/** Sentence headline for a candidate card (ux-advice.md §5.6). `matchedPaper` is
+/** Sentence headline for a candidate card. `matchedPaper` is
  * only used for `kind === 'revision'` (pass `findMatchingPaper`'s result, or the
  * user's manual pick). Pure so it's easy to unit test independent of "now". */
 export function candidateHeadline(candidate: ReviewCandidate, matchedPaper: Paper | null, today: string): string {

@@ -1,6 +1,6 @@
 'use server';
 
-// CareNote server actions (PLAN_CARENOTE.md §2). Nothing here touches the dashboard's
+// CareNote server actions. Nothing here touches the dashboard's
 // own Repo/DB — this proxies a workspace-token-authenticated external API and holds
 // no state of its own. Never revalidates a dashboard path: the client updates its
 // own state after a mutation.
@@ -62,9 +62,9 @@ export async function loadCareMonthAction(
   }
 }
 
-// Addendum A2: a single wider call for the project history panel, kept separate from
+// A single wider call for the project history panel, kept separate from
 // loadCareMonthAction's 62-day clamp. today-339..today+60 is exactly the API's
-// 400-day inclusive maximum (PLAN_CARENOTE.md §1).
+// 400-day inclusive maximum.
 export async function loadCareHistoryAction(): Promise<
   ActionResult<Awaited<ReturnType<typeof getCareMeta>> & { records: Awaited<ReturnType<typeof listCareRecords>> }>
 > {

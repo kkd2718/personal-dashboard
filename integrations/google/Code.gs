@@ -1,5 +1,5 @@
 /**
- * Command Center — Google sync (phase 3).
+ * Command Center — Google sync.
  *
  * One copy of this script per Google account (each tagged with its own ACCOUNT
  * label in Script Properties). Pushes calendar events + candidate reviewer mail
@@ -173,7 +173,7 @@ function collectWaiting_(props) {
   }
 }
 
-// --- Mail triage (docs/PLAN_AX.md §8b): a separate 5-minute trigger, independent of sync() ---
+// --- Mail triage: a separate 5-minute trigger, independent of sync() ---
 //
 // Script Properties (all optional):
 //   TRIAGE_BODY   'snippet' (default) | 'none' (kill switch: no body text is sent)

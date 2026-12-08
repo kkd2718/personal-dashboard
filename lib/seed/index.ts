@@ -1,6 +1,6 @@
 // Server-only. Loads real seed data from data/seed.local.json (gitignored) when
 // present, falling back to the fictional lib/seed.example.ts otherwise. Keeps
-// no personal data in tracked source files (see docs/PLAN_1b.md §1).
+// no personal data in tracked source files.
 if (typeof window !== 'undefined') {
   throw new Error('lib/seed/index.ts is server-only');
 }

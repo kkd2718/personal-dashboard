@@ -41,7 +41,7 @@ function activitySentence(activity: ProjectActivity | undefined, now: string, fi
   return parts.length > 0 ? parts.join(' · ') : null;
 }
 
-/** Desktop row (ux-advice.md §5.3): dot + name/subgroup · status pill · activity ·
+/** Desktop row: dot + name/subgroup · status pill · activity ·
  * queue/next action · link icons. No per-subgroup grid. */
 export function ProjectRow({
   project,

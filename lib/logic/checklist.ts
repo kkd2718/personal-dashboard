@@ -39,7 +39,7 @@ export interface ChecklistByAssignee {
   agent: Checklist;
 }
 
-/** Total visible item count for one assignee's bucket (home lane tab badge, §Lanes 3). */
+/** Total visible item count for one assignee's bucket (home lane tab badge). */
 export function checklistItemCount(c: Checklist): number {
   return c.overdue.length + c.today.length + c.thisWeek.length + c.doing.length + c.next.length;
 }

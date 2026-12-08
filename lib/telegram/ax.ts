@@ -1,4 +1,4 @@
-// Telegram free-text flow with Jev classification (docs/PLAN_AX.md §6): a message that
+// Telegram free-text flow with Jev classification: a message that
 // looks like a status update becomes a confirmable proposal; everything else (and every
 // failure) falls back to a plain memo. Nothing changes until the user taps 적용.
 import { JEV_DAILY_LIMIT_AX, takeJevBudget } from '@/lib/ai/jev-budget';

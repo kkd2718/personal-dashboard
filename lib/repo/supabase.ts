@@ -543,7 +543,7 @@ export class SupabaseRepo implements Repo {
     return out;
   }
 
-  // --- calendar events (phase 3) ---
+  // --- calendar events ---
 
   async listCalendarEvents(from: string, to: string): Promise<CalendarEvent[]> {
     const { data, error } = await this.sb
@@ -571,7 +571,7 @@ export class SupabaseRepo implements Repo {
     if (error) throw new Error(`upsertCalendarEvent: ${error.message}`);
   }
 
-  // --- review candidates (phase 3) ---
+  // --- review candidates ---
 
   async listReviewCandidates(status?: ReviewCandidate['status']): Promise<ReviewCandidate[]> {
     let query = this.sb.from('review_candidates').select('*');

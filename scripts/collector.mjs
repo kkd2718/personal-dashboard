@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// PC status collector (phase 2a). Runs on the Windows PC hourly (Task Scheduler,
-// see scripts/register-collector-task.ps1) and on demand. Plain JS, Node >=18,
-// no dev server needed. Reads which projects to probe from the cloud, gathers
+// PC status collector. Runs on the Windows PC hourly (Task Scheduler,
+// see scripts/register-collector-task.ps1) and on demand; no dev server needed.
+// Reads which projects to probe from the cloud, gathers
 // git/session/backlog telemetry locally, and POSTs it back to /api/ingest.
 //
 // Usage: node scripts/collector.mjs
@@ -26,8 +26,7 @@ import { buildStatusItems } from './lib/status-items.mjs';
 import { applyImports, defaultInboxContent, externalIdFor, parseNewMemos } from './lib/obsidian-inbox.mjs';
 
 const execFileAsync = promisify(execFile);
-// import.meta.dirname needs Node >=20.11 — avoid it here too, in case this ever
-// runs under WSL's Node 18.
+// Node 18 (WSL): no import.meta.dirname/filename.
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WIN_TIMEOUT_MS = 5000;
 const WSL_TIMEOUT_MS = 8000;
@@ -79,15 +78,11 @@ async function runWin(cmd, args) {
   return execFileAsync(cmd, args, { timeout: WIN_TIMEOUT_MS });
 }
 
-// Every project fans out several wsl.exe calls at once (git, session stat, backlog
-// files); dozens in parallel made each one hit WSL_TIMEOUT_MS (2026-09-28: Amgi came
-// back with no bars). Cap concurrency so each call gets the VM to itself.
+// Cap concurrency: dozens of parallel wsl.exe calls each hit WSL_TIMEOUT_MS.
 const WSL_MAX_CONCURRENT = 2;
 let wslActive = 0;
 const wslWaiters = [];
-// Set after a call times out twice in a row: WSL itself is hung (seen 2026-09-28,
-// `wsl.exe -e echo` > 20s), so the rest of this run fails fast instead of queueing
-// ~40 calls x 16s behind it.
+// Set after two consecutive timeouts (WSL hung): the rest of the run fails fast instead of queueing.
 let wslDown = false;
 
 async function runWsl(args) {
@@ -167,9 +162,7 @@ async function newestJsonlMtime(dir) {
   }
 }
 
-// WSL files are readable from Windows under the \\wsl.localhost\<distro> share. Reading
-// them that way needs no wsl.exe spawn — spawning ~25 per run is what made WSL calls
-// time out (2026-09-28). Resolved once per run; null -> fall back to wsl.exe.
+// WSL files are read via the \\wsl.localhost\<distro> share (no wsl.exe spawn). Resolved once per run; null -> wsl.exe.
 let wslUncRoot = null;
 let wslUncHome = null;
 

@@ -9,7 +9,7 @@ import { checklistLine, checklistSummary } from '@/lib/logic/project-detail';
 import { dday, todayKST } from '@/lib/logic/dates';
 import type { Deadline, Paper, ProjectDetail, ReviewJob } from '@/lib/types';
 
-/** Home 논문 lane (PLAN_HOME2.md §Lanes 2): stage-grouped compact rows, an open-
+/** Home 논문 lane: stage-grouped compact rows, an open-
  * review section below, and a top amber row for pending review-mail candidates. */
 export function PaperLane({
   papers,

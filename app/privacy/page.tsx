@@ -1,5 +1,5 @@
 // Public privacy notice (no login) — required to publish the Google OAuth app used by
-// the /cal calendar write path (docs/PLAN_AX.md slice 2).
+// the /cal calendar write path.
 export const metadata = { title: '개인정보처리방침 · Command Center' };
 
 export default function PrivacyPage() {

@@ -46,7 +46,7 @@ import { WORK_SHIFTS_META_KEY, mergeShifts, type WorkShift, type WorkShiftsMeta 
 
 export const dynamic = 'force-dynamic';
 
-const MAX_BYTES = 1024 * 1024; // 1 MB, per docs/PLAN_3.md §3
+const MAX_BYTES = 1024 * 1024; // 1 MB
 
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -106,7 +106,7 @@ const bodySchema = z.object({
     )
     .max(30)
     .optional(),
-  // Owner's own shifts only (docs/PLAN_WORK_SCHEDULE.md); absent = no change.
+  // Owner's own shifts only; absent = no change.
   work: z
     .object({
       from: dateSchema,
@@ -198,7 +198,6 @@ export async function POST(request: Request) {
   await stripStoredReplySnippets(repo).catch(() => {}); // idempotent: cleans replies stored before the filter existed
   if (waiting && waiting.length > 0) await processWaiting(repo, waiting, request, account);
 
-  // Settings §5.8 연동 상태 rows read this back (PLAN_UX.md decision 3).
   await repo.setMeta(`integration:google:${account}`, {
     at: now,
     detail: `캘린더 ${eventCount}개 · 후보 ${totalCandidates}개`,

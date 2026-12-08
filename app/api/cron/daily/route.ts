@@ -12,10 +12,10 @@ export const dynamic = 'force-dynamic';
 type CronDigest = DigestResult | 'disabled';
 
 /** Vercel Hobby cron: once per day, sends `Authorization: Bearer ${CRON_SECRET}`.
- * One daily job for everything: heartbeat, then (phase 2b) the Telegram digest.
+ * One daily job for everything: heartbeat, then the Telegram digest.
  * `?force=1` bypasses the once-per-day digest guard for manual testing — still
  * requires CRON_SECRET. A Telegram failure never fails the cron (heartbeat stays
- * green) — see docs/reviews/plan-advice.md §4 on Hobby's once-per-day cron limit. */
+ * green). */
 export async function GET(request: Request) {
   const auth = checkBearer(request, process.env.CRON_SECRET);
   if (auth === 'missing-config') {

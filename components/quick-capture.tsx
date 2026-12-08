@@ -97,7 +97,7 @@ export function QuickCapture({
   projects?: Project[];
   existingTags?: { tag: string; count: number }[];
   defaultProjectId?: string | null;
-  /** Focuses the textarea on mount — used by the mobile capture sheet (§4.6). */
+  /** Focuses the textarea on mount — used by the mobile capture sheet. */
   autoFocus?: boolean;
   /** Called after a successful save with the resolved project name, if any. */
   onSaved?: (projectName: string | null) => void;

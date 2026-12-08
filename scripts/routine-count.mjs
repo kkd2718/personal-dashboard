@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Logs a count routine's daily tally (e.g. problems solved) to the Command Center.
 // Called from another project's Claude session; reads CLOUD_URL + AGENT_TOKEN from this
-// repo's .env.local, so the caller needs no secrets. Plain JS, runs under Node 18 (WSL).
+// repo's .env.local, so the caller needs no secrets.
 //
 // Usage:
 //   node routine-count.mjs <routineId> +5      # add 5 to today's count

@@ -1,7 +1,6 @@
 import type { HTMLAttributes } from 'react';
 
-/** Flat card surface — no shadow in light mode, raised by surface color in dark
- * (ux-advice.md §3 elevation rules). */
+/** Flat card surface — no shadow in light mode, raised by surface color in dark. */
 export function Card({ className = '', ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div

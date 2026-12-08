@@ -232,7 +232,7 @@ function ProjectItemRow({
   );
 }
 
-/** Read-only row for a today's Google Calendar event, shown at the top of 오늘 (§5.1). */
+/** Read-only row for a today's Google Calendar event, shown at the top of 오늘. */
 function EventRow({ event }: { event: CalendarEvent }) {
   return (
     <li className="flex items-center gap-2 rounded-lg border border-border bg-surface-2 px-2.5 py-2 text-sm text-foreground/70">
@@ -260,13 +260,13 @@ export function ChecklistPanel({
   deadlines: Deadline[];
   reviews: ReviewJob[];
   projects: Project[];
-  /** Today's timed/all-day Google events, rendered as read-only rows inside 오늘 (§5.1). */
+  /** Today's timed/all-day Google events, rendered as read-only rows inside 오늘. */
   todayEvents?: CalendarEvent[];
   /** My overdue/today/tomorrow items from project cc-status checklists (same source as the
    * Telegram digest), shown read-only in the 나 tab. */
   projectDue?: DueChecklist;
   /** Drops the outer card chrome + "오늘" title when embedded in the home 할 일
-   * lane (PLAN_HOME2.md §Lanes 3) — the lane card supplies its own header. */
+   * lane — the lane card supplies its own header. */
   bare?: boolean;
 }) {
   const router = useRouter();
@@ -388,7 +388,7 @@ export function ChecklistPanel({
     { key: 'doing', label: '진행 중' },
     { key: 'next', label: '진행 중인 큐' },
   ];
-  // Empty sections are omitted entirely (ux-advice.md §5.1) — a section with
+  // Empty sections are omitted entirely — a section with
   // nothing collapses to nothing instead of an "없음" line. Today's Google
   // events count toward keeping 오늘 visible even with zero tasks.
   const visibleSections = sections.filter(

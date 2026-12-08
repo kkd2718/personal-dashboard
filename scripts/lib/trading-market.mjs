@@ -1,4 +1,4 @@
-// Plain JS, Node >=18. PC-collector FALLBACK for the market-only snapshot the trading VM normally
+// PC-collector FALLBACK for the market-only snapshot the trading VM normally
 // pushes to POST /api/trading/brief (same body shape, lib/logic/market-brief.ts). GET-only against
 // the local trading dashboard; responses can take 20-30 s, so 45 s timeout and all four in parallel.
 //

@@ -4,8 +4,8 @@ import { useEffect, useRef, type ReactNode } from 'react';
 
 /**
  * Lightweight anchored popover: renders `children` directly under `trigger` in
- * normal flow (no portal needed for the simple menus slice 1 introduces), closes
- * on outside click / Esc. Desktop only needs fade+rise (§3 motion); this is a
+ * normal flow (no portal needed for the simple menus), closes
+ * on outside click / Esc. Desktop only needs fade+rise; this is a
  * plain div so callers can add that via className.
  */
 export function Popover({

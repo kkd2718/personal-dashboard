@@ -8,7 +8,7 @@ import type { PaletteEntry } from '@/lib/logic/palette';
 
 const NAV_KEYS: Record<string, string> = { h: '/', m: '/memo', p: '/projects', l: '/papers', c: '/calendar' };
 const G_SEQUENCE_WINDOW_MS = 800;
-/** visibilitychange refresh only fires if the tab was hidden this long (§4.6). */
+/** visibilitychange refresh only fires if the tab was hidden this long. */
 const STALE_AFTER_MS = 5 * 60 * 1000;
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -19,7 +19,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
 
 /**
  * Mounted once from app/(main)/layout.tsx. Owns: ⌘K palette + `?` shortcut sheet,
- * global keyboard shortcuts (§4.2), and the visibilitychange refresh (§4.6) — no
+ * global keyboard shortcuts, and the visibilitychange refresh — no
  * pull-to-refresh, so a PWA tab left open re-syncs when it's brought back after a
  * while instead.
  */

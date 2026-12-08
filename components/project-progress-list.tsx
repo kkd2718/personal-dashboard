@@ -14,13 +14,7 @@ import type { Project, ProjectActivity } from '@/lib/types';
 
 const MAX_ROWS = 6;
 
-/**
- * Merged "프로젝트" section (planner decision 1, ux-advice.md §5.1): replaces the
- * old 진행률 panel and the spec's separate "최근 활동" list with one list — each
- * active project as one activity sentence + one progress bar, sorted by recency.
- * PLAN_HOME2.md §Header: now embedded (no outer card chrome) inside the header's
- * "⚠ 확인 필요" popover/sheet, below StatusPanel.
- */
+/** Active projects as one activity sentence + one progress bar each, by recency. Rendered inside the header's "⚠ 확인 필요" popover (no card chrome). */
 export function ProjectProgressList({
   projects,
   tasks,

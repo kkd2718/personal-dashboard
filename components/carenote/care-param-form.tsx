@@ -310,7 +310,7 @@ interface CareParamFormProps {
   schema: ParamSchema;
   values: Record<string, ParamValue>;
   onChange: (values: Record<string, ParamValue>) => void;
-  /** Keyed by 'params.<key>' per PLAN_CARENOTE.md §1's fieldErrors shape. */
+  /** Keyed by 'params.<key>' (the API's fieldErrors shape). */
   fieldErrors?: Record<string, string>;
   /** Renders `pick.key` as chips instead of a plain text input. */
   pick?: ParamPick | null;

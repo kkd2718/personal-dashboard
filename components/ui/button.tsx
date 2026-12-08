@@ -15,7 +15,7 @@ const SIZE: Record<Size, string> = {
   md: 'h-9 px-3.5 text-sm',
 };
 
-/** Base button primitive (ux-advice.md §3/§8 slice 1). No new deps: plain Tailwind. */
+/** Base button primitive. No new deps: plain Tailwind. */
 export function Button({
   variant = 'secondary',
   size = 'md',

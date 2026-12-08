@@ -41,7 +41,7 @@ export function movePaper(
 }
 
 /** Pipeline stage order + Korean labels shared by the papers kanban and the home
- * 논문 lane (PLAN_HOME2.md §Lanes 2). */
+ * 논문 lane. */
 export const PAPER_STAGE_ORDER: PaperStage[] = [
   'idea',
   'writing',
@@ -68,7 +68,7 @@ export interface PaperLaneGroup {
   papers: Paper[];
 }
 
-/** Home 논문 lane rows (PLAN_HOME2.md §Lanes 2): papers grouped by stage in
+/** Home 논문 lane rows: papers grouped by stage in
  * pipeline order, empty stages omitted, each group's papers sorted by `sort`. */
 // Print-ahead-of-publication can lag up to ~3 months, so a published paper stays in
 // the home lane that long, then drops out (it stays on /papers).
@@ -91,7 +91,7 @@ export function paperLaneGroups(papers: Paper[], today?: string): PaperLaneGroup
   })).filter((g) => g.papers.length > 0);
 }
 
-/** Stage-specific third line for a paper card (ux-advice.md §5.5). Pure, so the
+/** Stage-specific third line for a paper card. Pure, so the
  * board component just renders whatever this returns.
  * `checklist`, when given, is the linked project's checklist summary line
  * (lib/logic/project-detail.ts `checklistLine`) — it replaces `nextAction` in the

@@ -1,4 +1,4 @@
-// Mail triage helpers (docs/PLAN_AX.md §8b): which inbox mail deserves a Telegram alert.
+// Mail triage helpers: which inbox mail deserves a Telegram alert.
 // Pure. Nothing here persists mail content; only message ids and counters are stored.
 import type { JevQuestion } from '@/lib/ai/jev';
 

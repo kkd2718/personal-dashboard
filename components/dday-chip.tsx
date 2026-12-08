@@ -1,7 +1,6 @@
 import { ddayLabel, urgency } from '@/lib/logic/dates';
 
-// Dark mode never fills a solid color slab (ux-advice.md §3): a 3px left border +
-// tinted text on the surface color instead of the light pill's solid background.
+// Dark: 3px left border + tinted text, never a solid fill (CLAUDE.md UI rule).
 const COLORS: Record<ReturnType<typeof urgency>, string> = {
   overdue: 'bg-red-100 text-red-700 dark:rounded-md dark:border-l-[3px] dark:border-danger dark:bg-danger-soft dark:text-danger',
   today: 'bg-orange-100 text-orange-700 dark:rounded-md dark:border-l-[3px] dark:border-warn dark:bg-warn-soft dark:text-warn',
@@ -10,7 +9,7 @@ const COLORS: Record<ReturnType<typeof urgency>, string> = {
 };
 
 /** Colored D-day chip. `n` is the pre-computed day diff (see lib/logic/dates). Renders
- * "오늘" for n === 0 (ux-advice.md §6) instead of the raw "D-DAY" label. */
+ * "오늘" for n === 0 instead of the raw "D-DAY" label. */
 export function DdayChip({ n }: { n: number }) {
   return (
     <span

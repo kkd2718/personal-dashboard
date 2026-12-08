@@ -38,7 +38,7 @@ export interface Repo {
   getProjectBySlug(slug: string): Promise<Project | null>;
   updateProject(id: string, patch: Partial<Omit<Project, 'id' | 'slug'>>): Promise<Project>;
 
-  // machine-written telemetry, phase 2 collector — never touches Project fields
+  // machine-written telemetry (collector) — never touches Project fields
   listProjectActivity(): Promise<ProjectActivity[]>;
   upsertProjectActivity(activity: ProjectActivity): Promise<ProjectActivity>;
 
@@ -105,31 +105,31 @@ export interface Repo {
     input: { projectId: string; milestoneId?: string | null; title: string; dueDate?: string | null }
   ): Promise<Task>;
 
-  // --- machine APIs (phase 1b): cloud status cache + cron heartbeat ---
+  // --- machine APIs: cloud status cache + cron heartbeat ---
   getStatusSnapshot(): Promise<StatusSnapshot | null>;
   setStatusSnapshot(snapshot: StatusSnapshot): Promise<void>;
   getHeartbeat(): Promise<string | null>;
   setHeartbeat(at: string): Promise<void>;
 
-  // --- generic key/value metadata (phase 2b: telegram digest idempotency) ---
+  // --- generic key/value metadata ---
   getMeta<T>(key: string): Promise<T | null>;
   setMeta(key: string, value: unknown): Promise<void>;
   /** Every key (and parsed value) starting with `prefix` — used by /settings to list
-   * dynamic per-account keys like `integration:google:<account>` (slice 4). */
+   * dynamic per-account keys like `integration:google:<account>`. */
   listMetaByPrefix(prefix: string): Promise<Record<string, unknown>>;
   /** Inserts `key` only if absent; true when this call created it (atomic claim, e.g. idempotency keys). */
   claimMeta(key: string, value: unknown): Promise<boolean>;
   /** Removes `key` (no-op when absent). */
   deleteMeta(key: string): Promise<void>;
 
-  // --- calendar events (phase 3: one-way Google Calendar mirror) ---
+  // --- calendar events ---
   listCalendarEvents(from: string, to: string): Promise<CalendarEvent[]>;
   /** Deletes `account`'s events overlapping [from, to] and inserts `events` — atomic. */
   replaceCalendarEvents(account: string, from: string, to: string, events: CalendarEvent[]): Promise<void>;
   /** Inserts or replaces one event by id (optimistic row for a just-written Google event). */
   upsertCalendarEvent(event: CalendarEvent): Promise<void>;
 
-  // --- review candidates (phase 3: Gmail reviewer-mail detection) ---
+  // --- review candidates ---
   listReviewCandidates(status?: ReviewCandidate['status']): Promise<ReviewCandidate[]>;
   /** Inserts only candidates whose messageId isn't already known; returns those newly inserted
    * (existing rows, including dismissed ones, are never touched — they must never reappear). */
@@ -143,7 +143,7 @@ export interface Repo {
  * Chooses the adapter by env: SupabaseRepo when NEXT_PUBLIC_SUPABASE_URL is set, else
  * LocalRepo. Both `lib/repo/index.ts` and `lib/repo/supabase.ts` are server-only (never
  * imported from a 'use client' component), so this never pulls the service-role key or
- * @supabase/supabase-js into a client bundle — see rubric item 1 in docs/PLAN_1b.md.
+ * @supabase/supabase-js into a client bundle.
  */
 export function getRepo(): Repo {
   if (process.env.NEXT_PUBLIC_SUPABASE_URL) return SupabaseRepo.instance();

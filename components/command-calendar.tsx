@@ -491,7 +491,7 @@ interface Props {
   defaultView?: 'month' | 'week';
   compact?: boolean;
   /** Set from careNoteConfigured() server-side — renders the 시술 section and day
-   * markers, fetched live per visible range (PLAN_CARENOTE.md §2). */
+   * markers, fetched live per visible range. */
   careNoteEnabled?: boolean;
   /** Owner's own clinic shifts (app_meta 'work:shifts'); empty = nothing shown. */
   workShifts?: WorkShift[];
@@ -578,7 +578,7 @@ export function CommandCalendar({
   const weeks =
     view === 'week' ? events.weeks.filter((w) => w <= cursor && cursor <= addDaysStr(w, 6)) : events.weeks;
 
-  // CareNote (PLAN_CARENOTE.md §2): fetched live for the visible grid range only,
+  // CareNote: fetched live for the visible grid range only,
   // on mount and whenever that range changes — never persisted dashboard-side.
   const careRangeFrom = weeks[0];
   const careRangeTo = addDaysStr(weeks[weeks.length - 1], 6);
@@ -723,8 +723,8 @@ export function CommandCalendar({
                   const careForDay = careNoteEnabled ? (careByDate.get(date) ?? []) : [];
                   const shift = shiftMap.get(date);
                   const showShift = !compact && shift && shift.kind !== 'off';
-                  // Care rows share the existing 3-row point cap (PLAN_CARENOTE.md
-                  // Addendum A1): care first, then other points, then +N.
+                  // Care rows share the existing 3-row point cap:
+                  // care first, then other points, then +N.
                   const careShown = compact ? [] : careForDay.slice(0, 3);
                   const pointsShown = compact ? [] : points.slice(0, Math.max(0, 3 - careShown.length));
                   const overflow = careForDay.length + points.length - careShown.length - pointsShown.length;
@@ -776,7 +776,7 @@ export function CommandCalendar({
                         const Icon = POINT_ICON[p.kind];
                         const isGoogle = p.kind === 'google';
                         // Deadlines/reviews render as a solid, urgency-tinted D-day chip;
-                        // Google events as an outline "◦ HH:mm 제목" chip (§5.7).
+                        // Google events as an outline "◦ HH:mm 제목" chip.
                         const isDday = p.kind === 'deadline' || p.kind === 'review';
                         const u = isDday ? urgency(dday(date, today)) : null;
                         const ddayTone =
@@ -813,7 +813,7 @@ export function CommandCalendar({
       </div>
       </div>
 
-      {/* Mobile agenda for the visible week (§5.7: mobile defaults to week + agenda,
+      {/* Mobile agenda for the visible week (mobile defaults to week + agenda,
           not a month grid). Desktop already reads the grid directly. */}
       {view === 'week' && weeks[0] && (
         <ul className="flex flex-col gap-2 md:hidden">

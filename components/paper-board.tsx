@@ -148,7 +148,7 @@ function Column({
   );
 }
 
-/** Empty-stage footer chip (ux-advice.md §2): droppable target, expands into a full
+/** Empty-stage footer chip: droppable target, expands into a full
  * column (handled by the caller re-classifying it as non-empty) only during drag. */
 function EmptyStageChip({ stage, label }: { stage: PaperStage; label: string }) {
   const { setNodeRef } = useDroppable({ id: `col-${stage}` });
@@ -240,7 +240,7 @@ export function PaperBoard({
 
   return (
     <div className="flex flex-col gap-2">
-      {/* Mobile: no kanban drag (ux-advice.md §7) — a stage-grouped list instead. */}
+      {/* Mobile: no kanban drag — a stage-grouped list instead. */}
       <div className="flex flex-col gap-3 md:hidden">
         {STAGES.filter((s) => columns[s.key].length > 0).map(({ key, label }) => (
           <section key={key} className="flex flex-col gap-1.5">

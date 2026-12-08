@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 
 /** Full JSON dump of every table, same shape as .data/db.json — session required.
  * Weekly manual/scripted runs are the backup story on Supabase's free tier (no
- * automated backups there). See docs/reviews/plan-advice.md §3. */
+ * automated backups there). */
 export async function GET() {
   try {
     await requireUser();

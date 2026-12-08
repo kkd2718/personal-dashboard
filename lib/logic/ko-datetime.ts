@@ -1,4 +1,5 @@
-// Korean natural-language date/time extraction (docs/PLAN_AX.md §3). Pure; all date
+// Spec: docs/PLAN_AX.md
+// Korean natural-language date/time extraction. Pure; all date
 // math goes through dates.ts. Each rule is one branch so the owner can tweak it.
 import {
   addDaysStr,

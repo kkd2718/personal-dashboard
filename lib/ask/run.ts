@@ -1,4 +1,4 @@
-// /ask orchestration (docs/PLAN_ASK.md §3.6): budget + model routing, tool loop, HTML answer,
+// /ask orchestration: budget + model routing, tool loop, HTML answer,
 // proposals, follow-up conversation. Dependency-injected so it runs against a fake client.
 // The only repo writes are app_meta (conversation, spend ledger, pending proposals, Jev counter).
 import type Anthropic from '@anthropic-ai/sdk';

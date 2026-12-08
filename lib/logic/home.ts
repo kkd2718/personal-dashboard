@@ -9,7 +9,7 @@ export interface DeadlineCounts {
   thisWeek: number; // due in (today, endOfSundayWeek(today)]
 }
 
-/** Open (non-done) deadline counts for the home header sentence (ux-advice.md §5.1). */
+/** Open (non-done) deadline counts for the home header sentence. */
 export function deadlineCounts(deadlines: Deadline[], today: string): DeadlineCounts {
   const weekEnd = endOfSundayWeek(today);
   const counts: DeadlineCounts = { overdue: 0, today: 0, thisWeek: 0 };
@@ -23,7 +23,7 @@ export function deadlineCounts(deadlines: Deadline[], today: string): DeadlineCo
 }
 
 /**
- * Header count sentence (§6): non-zero parts only, joined by " · ";
+ * Header count sentence: non-zero parts only, joined by " · ";
  * all-zero falls back to "이번 주 마감 없음".
  */
 export function headerCountLabel(counts: DeadlineCounts, next?: { title: string; dueDate: string; today: string }): string {
@@ -52,7 +52,7 @@ export function nextDeadlineAfterWeek(deadlines: Deadline[], today: string): Dea
 
 /**
  * One-sentence project activity summary for the merged "프로젝트" section
- * (planner decision 1): "방금 세션 · 커밋 3일 전". Null when nothing is known yet.
+ * e.g. "방금 세션 · 커밋 3일 전". Null when nothing is known yet.
  */
 export function projectActivitySentence(activity: ProjectActivity | undefined, now: string): string | null {
   if (!activity) return null;
@@ -107,7 +107,7 @@ export type QueueLaneCard =
 const GROUP_ORDER: Group[] = ['app', 'research', 'personal'];
 
 /**
- * Home 개발 큐 lane rows (PLAN_HOME2.md §Lanes 1), active projects only, `app`
+ * Home 개발 큐 lane rows, active projects only, `app`
  * group first then research/personal, by `project.sort` within a group. One
  * `queue` card per active milestone (a project with several active milestones
  * gets several cards); a project with no active milestone falls back to a

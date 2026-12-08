@@ -1,4 +1,4 @@
-// Server-only Google Calendar write client (docs/PLAN_AX.md §5). Reading calendars
+// Server-only Google Calendar write client. Reading calendars
 // stays on the Apps Script sync; this is only the immediate-insert path used by
 // Telegram's /cal. Never logs tokens, response bodies, or event titles.
 if (typeof window !== 'undefined') {

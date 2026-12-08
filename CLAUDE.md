@@ -44,8 +44,8 @@ compare is always fixed-length) and rate-limits failures (`lib/auth/rate-limit.t
 delay). On success it sets a 90-day rolling `cc_session` cookie: `issuedAt.expiresAt.hmacSignature`,
 signed with Web Crypto (`lib/auth/session.ts`) so the same code runs in Proxy's Node **or** Edge
 runtime. `proxy.ts` (Next 16 renamed `middleware.ts` to `proxy.ts` — see
-`node_modules/next/dist/docs/.../proxy.md`) verifies that cookie on every route except `/login`,
-`/api/capture`, `/api/ingest`, `/api/cron/*`, and static assets, redirecting to `/login?next=...`
+`node_modules/next/dist/docs/.../proxy.md`) verifies that cookie on every route outside `isPublicPath()` in
+`proxy.ts` (login, legal pages, bearer-token APIs, PWA assets), redirecting to `/login?next=...`
 when missing/invalid/expired, and reissuing the cookie when < 30 days remain. Auth is active
 whenever `APP_PASSWORD` + `SESSION_SECRET` are both set, independent of which Repo adapter is used;
 absent in local mode → `proxy.ts` and `requireUser()` are both no-ops, same as phase 1a/1c/1d. A
@@ -84,9 +84,9 @@ the Supabase project and filling them in. Unset `NEXT_PUBLIC_SUPABASE_URL` → L
 `APP_PASSWORD`/`SESSION_SECRET` → no auth. The two are independent.
 `scripts/migrate.mjs` applies `supabase/migrations/*.sql` via the Supabase **Management API**
 (`SUPABASE_ACCESS_TOKEN` + `SUPABASE_PROJECT_REF`), not a direct `postgres` connection — the
-project's DB password isn't always available/known. Run scripts with
-`node --env-file=.env.local --experimental-strip-types scripts/<name>.mjs` (or the matching
-`npm run db:migrate` / `db:import` / `collector`).
+project's DB password isn't always available/known. Setup scripts (`db:*`, `telegram:setup`) run with
+`node --env-file=.env.local --experimental-strip-types scripts/<name>.mjs`; collector/hook scripts load
+`.env.local` themselves (plain `node`).
 
 ## Phase status
 - **1a (done)**: LocalRepo, seed data, all screens (홈/인박스/프로젝트/논문/마감/공유), PWA manifest,
@@ -94,9 +94,8 @@ project's DB password isn't always available/known. Run scripts with
 - **1c (done)**: command-center restructure, queues (큐)/tasks, status probes, calendar.
 - **1d (done)**: memos everywhere (quick capture with `@project #tag`, home memo panel, calendar
   day-add popover), `Task.assignee: 'me' | 'agent'` checklist split. **Agent tasks are what
-  phase 2's SessionStart hook will deliver into that project's Claude session** — in 1d the user
-  still ticks them manually from the checklist's 에이전트 tab.
-- **1b (done)**: Supabase migration + SupabaseRepo, email-OTP auth, machine APIs (capture/ingest/
+  phase 2's SessionStart hook will deliver into that project's Claude session**.
+- **1b (done)**: Supabase migration + SupabaseRepo, app-password auth, machine APIs (capture/ingest/
   export/cron), floating calendar popover, `lib/seed.example.ts` isolation. Deploys: the Vercel
   project is connected to GitHub, so every push to `main` auto-deploys to production
   (`npx vercel deploy --prod` with `VERCEL_TOKEN` still works for manual deploys).
@@ -183,3 +182,13 @@ project's DB password isn't always available/known. Run scripts with
   silently — flag mismatches instead of quietly deviating.
 - Dates are `'YYYY-MM-DD'` strings in Asia/Seoul; use `lib/logic/dates.ts` helpers, never raw
   `Date` arithmetic, to avoid UTC/KST off-by-one.
+- Comments state WHY/invariants only — no change history, dates, phase tags, or `ux-advice.md §`/`PLAN §`/review citations
+  (design rationale lives in docs/; a file implementing a spec may carry one `Spec: docs/PLAN_X.md` header line).
+- Never log tokens, mail/event bodies, memo text or message content — HTTP status/ids only. Mail snippets <= 300 chars with
+  attachment names stripped before they reach storage, Jev, Claude or Telegram.
+- Server-only modules start with `if (typeof window !== 'undefined') throw new Error('<path> is server-only')`.
+- Collector/hook scripts (`scripts/collector.mjs`, `cc-inbox.mjs`, `routine-count.mjs`, `scripts/lib/*.mjs`) must run on WSL's
+  Node 18: no `import.meta.dirname/filename`, `--env-file`, TS stripping or import attributes; env via `scripts/lib/env.mjs`.
+  `.mjs` copies of app logic (`status-items.mjs`, `trading-probe.mjs`) change together with their TS source + a parity test.
+- UI: dark mode never fills a solid color slab (3px left border + tinted text); relative time via `relTime` (never raw
+  hours), absolute dates `M월 D일`. Each integration writes `app_meta integration:<name>` (read by settings 연동 상태).

@@ -83,7 +83,7 @@ export function parseCapture(text: string, projects: Project[], existingTags: st
 export { normalize };
 
 /**
- * Removes `@project`/`#tag` tokens from rendered note bodies (ux-advice.md §5.2):
+ * Removes `@project`/`#tag` tokens from rendered note bodies:
  * they're already parsed into projectId/tags, so a memo card never repeats the
  * raw `@brainct #연구아이디어` text. The stored body is untouched — this only
  * affects display.
@@ -98,7 +98,7 @@ export function stripTokens(text: string): string {
 }
 
 /** Note-creation input shared by POST /api/capture (iOS Shortcut) and the Telegram
- * webhook (phase 2b) — see lib/create-note.ts. Pure — no repo/network. */
+ * webhook — see lib/create-note.ts. Pure — no repo/network. */
 export function captureNoteInput(
   text: string,
   date: string | null | undefined,

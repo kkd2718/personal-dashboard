@@ -9,7 +9,7 @@ import { dday, todayKST } from '@/lib/logic/dates';
 import { projectColorClasses } from '@/lib/project-colors';
 import type { Milestone, Paper, Project, ProjectActivity, ProjectDetail, Task } from '@/lib/types';
 
-/** Home 개발 큐 lane (PLAN_HOME2.md §Lanes 1). */
+/** Home 개발 큐 lane. */
 export function QueueLane({
   projects,
   milestones,

@@ -1,15 +1,16 @@
-// Pure CareNote helpers (PLAN_CARENOTE.md §2, Addendum A) — framework-free so they
+// Spec: docs/PLAN_CARENOTE.md
+// Pure CareNote helpers — framework-free so they
 // stay unit testable. HTTP lives in lib/carenote/client.ts.
 import type { CareApiError, CareRecord, ParamSchema, ParamValue, ProcedureType } from '@/lib/carenote/types';
 import { addDaysStr, addMonthsStr, startOfMonthStr } from '@/lib/logic/dates';
 
 /** Project id of the CareNote entry in this dashboard's own project list
- * (PLAN_CARENOTE.md Addendum A2) — used to gate the history panel on the project
+ * — used to gate the history panel on the project
  * detail page. */
 export const CARENOTE_PROJECT_ID = 'p-carenote';
 
 /** Drops undefined/''/NaN/empty arrays/empty region maps and any key not in the
- * schema (PLAN_CARENOTE.md §2 cleanParams — CareNote rejects unknown params keys). */
+ * schema. */
 export function cleanParams(schema: ParamSchema, values: Record<string, ParamValue>): Record<string, ParamValue> {
   const schemaKeys = new Set(schema.fields.map((f) => f.key));
   const out: Record<string, ParamValue> = {};
@@ -33,7 +34,7 @@ export function cleanParams(schema: ParamSchema, values: Record<string, ParamVal
 }
 
 /** Prefills seriesIndex/seriesTotal for a new record of `type`, for `personId` on
- * `date`, looking only at already-loaded `records` (PLAN_CARENOTE.md §1). */
+ * `date`, looking only at already-loaded `records`. */
 export function suggestSeries(
   type: ProcedureType,
   records: CareRecord[],
@@ -76,7 +77,7 @@ function formatParamValue(field: ParamSchema['fields'][number], value: ParamValu
   }
 }
 
-/** One-line Korean summary for a record list row (PLAN_CARENOTE.md §2 recordSummary). */
+/** One-line Korean summary for a record list row. */
 export function recordSummary(type: ProcedureType, record: CareRecord): string {
   const parts: string[] = [type.name];
 
@@ -108,8 +109,7 @@ export function recordsByDate(records: CareRecord[]): Map<string, CareRecord[]> 
   return map;
 }
 
-/** Per-(person, procedureType) rollup for the history panel (PLAN_CARENOTE.md
- * Addendum A2). `nextFrom`/`nextTo` are null when the type has no interval. */
+/** Per-(person, procedureType) rollup for the history panel. `nextFrom`/`nextTo` are null when the type has no interval. */
 export interface ProcedureStat {
   personId: number;
   procedureTypeId: number;
@@ -144,7 +144,7 @@ export function usedParamValues(records: CareRecord[], procedureTypeId: number, 
 export const OVERDUE_GRACE_DAYS = 30;
 
 /** Groups `records` by (personId, procedureTypeId), sorted overdue-first then by
- * next-window start (PLAN_CARENOTE.md Addendum A2). Records for a type not present
+ * next-window start. Records for a type not present
  * in `types` are skipped (can't be summarized without its schema/interval). */
 export function procedureStats(records: CareRecord[], types: ProcedureType[], today: string): ProcedureStat[] {
   const typeById = new Map(types.map((t) => [t.id, t]));
@@ -203,7 +203,7 @@ export function procedureStats(records: CareRecord[], types: ProcedureType[], to
 }
 
 /** Caps an already-filtered day's records to `max` chips for the month calendar grid
- * (PLAN_CARENOTE.md Addendum B1/B2). Filtering itself (person/type) happens before
+ * Filtering itself (person/type) happens before
  * this is called; this only decides what's shown vs the "+N" overflow count. */
 export function dayRecordChips(records: CareRecord[], max = 3): { shown: CareRecord[]; overflowCount: number } {
   const shown = records.slice(0, max);
@@ -213,14 +213,14 @@ export function dayRecordChips(records: CareRecord[], max = 3): { shown: CareRec
 /** True when `monthStart`'s whole calendar month already sits inside
  * [rangeFrom, rangeTo] (both inclusive) — used by the month calendar to decide
  * whether it can reuse already-loaded history records or must fetch the month via
- * loadCareMonthAction (PLAN_CARENOTE.md Addendum B1/B2). */
+ * loadCareMonthAction. */
 export function isMonthWithinRange(monthStart: string, rangeFrom: string, rangeTo: string): boolean {
   const first = startOfMonthStr(monthStart);
   const last = addDaysStr(addMonthsStr(first, 1), -1);
   return first >= rangeFrom && last <= rangeTo;
 }
 
-/** Korean user-facing message per CareApiError.code (PLAN_CARENOTE.md §2). Branches
+/** Korean user-facing message per CareApiError.code. Branches
  * on `code`, never `message`, except for not_found which passes the server message
  * through (it's already specific, e.g. "unknown personId"). */
 export function careErrorMessage(err: CareApiError): string {

@@ -1,4 +1,5 @@
-// Server-only CareNote workspace API client (PLAN_CARENOTE.md §0/§2). The workspace
+// Spec: docs/PLAN_CARENOTE.md
+// Server-only CareNote workspace API client. The workspace
 // token never reaches the browser, is never logged, and never appears in an error
 // message. Nothing fetched here is persisted dashboard-side — callers hold it in
 // request/client state only.
@@ -31,7 +32,7 @@ export class CareNoteError extends Error {
   }
 }
 
-/** True when CARENOTE_WS_TOKEN is set — the sole feature flag (PLAN_CARENOTE.md §0). */
+/** True when CARENOTE_WS_TOKEN is set — the sole feature flag. */
 export function careNoteConfigured(): boolean {
   return Boolean(process.env.CARENOTE_WS_TOKEN);
 }

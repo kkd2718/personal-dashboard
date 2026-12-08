@@ -14,7 +14,7 @@ const DECISION_LABEL: Record<SubmissionDecision, string> = {
   accept: '게재확정',
 };
 
-/** Simple submission history list + add row. No polish — phase 1a scope. */
+/** Submission history list + add row. */
 export function PaperSubmissions({ paper }: { paper: Paper }) {
   const [journal, setJournal] = useState('');
   const [pending, startTransition] = useTransition();

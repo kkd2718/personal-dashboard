@@ -1,11 +1,11 @@
 import type { CalendarEvent, Deadline, Milestone, Note, ReviewJob, Task } from '@/lib/types';
 import { addDaysStr, endOfSundayWeek, startOfSundayWeek } from '@/lib/logic/dates';
 
-/** app_meta key for the persisted per-calendar visibility set (Addendum A §3). */
+/** app_meta key for the persisted per-calendar visibility set. */
 export const CALENDAR_VISIBLE_META_KEY = 'calendar:visible';
 
-/** Google Calendar names containing this are rendered as holidays (red date number),
- * per docs/PLAN_3.md §5 — matches both the Korean 공휴일 calendar and any "Holiday" one. */
+/** Google Calendar names containing this are rendered as holidays (red date number);
+ * matches both the Korean 공휴일 calendar and any "Holiday" one. */
 export function isHolidayCalendar(calendarName: string): boolean {
   return /휴일|holiday/i.test(calendarName);
 }
@@ -13,15 +13,13 @@ export function isHolidayCalendar(calendarName: string): boolean {
 /** Recovers the Google calendarId embedded in a CalendarEvent.id
  * ('<account>:<calendarId>:<eventId>:<startISO>' — see lib/google/sync.ts). Account
  * is validated colon-free by the sync route's zod schema and Google calendar ids
- * carry no colons, so it's always the second segment (the start instant and even
- * eventId may contain colons — taking "everything in between" once hid every
- * primary-calendar event after the start instant was added to the id). */
+ * carry no colons, so it's always the second segment (eventId and the start instant may contain colons). */
 function calendarIdFromEventId(id: string): string {
   return id.split(':')[1] ?? '';
 }
 
 /** True for events from an account's 'primary' Google calendar (Apps Script's
- * default CALENDAR_IDS) — visible by default (Addendum A §3), before the user
+ * default CALENDAR_IDS) — visible by default, before the user
  * has ever saved an explicit `calendar:visible` set. */
 export function isPrimaryCalendarEvent(e: CalendarEvent): boolean {
   return calendarIdFromEventId(e.id) === 'primary';

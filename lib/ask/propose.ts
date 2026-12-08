@@ -1,5 +1,5 @@
 // `propose_change`: the only write path of /ask. It builds an AX Proposal that is stored
-// as a pending record and applied only when the owner presses 적용 (docs/PLAN_ASK.md §4).
+// as a pending record and applied only when the owner presses 적용.
 import { z } from 'zod';
 import type { Proposal } from '@/lib/logic/ax-proposal';
 import { addMinutesKst } from '@/lib/logic/ko-datetime';

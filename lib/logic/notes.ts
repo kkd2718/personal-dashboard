@@ -42,7 +42,7 @@ export interface NoteGroup {
 }
 
 /**
- * Groups notes for the /memo page (ux-advice.md §5.2): pinned notes float in a
+ * Groups notes for the /memo page: pinned notes float in a
  * "고정" group at the top regardless of date, then 오늘/어제/이번 주/이전 by
  * createdAt (KST calendar day). Empty groups are omitted.
  */

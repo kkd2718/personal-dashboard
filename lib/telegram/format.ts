@@ -1,4 +1,4 @@
-// Pure formatting/parsing for the Telegram bot (phase 2b). Framework-free — no
+// Pure formatting/parsing for the Telegram bot. Framework-free — no
 // repo/network access — so these stay easy to unit test.
 import type { CalendarEvent, Deadline, Note, ReviewJob } from '@/lib/types';
 import type { StatusItem } from '@/lib/status/types';

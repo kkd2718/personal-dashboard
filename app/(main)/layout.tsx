@@ -10,7 +10,7 @@ import { quickLinks } from '@/lib/logic/quick-links';
 
 export default async function MainLayout({ children }: { children: ReactNode }) {
   // Minimal data for the mobile capture FAB sheet, which needs to work from any route,
-  // plus the ⌘K palette's static index (pages/projects/papers/open reviews, §4.1).
+  // plus the ⌘K palette's static index (pages/projects/papers/open reviews).
   const [projects, notes, papers, reviews] = await Promise.all([
     cachedProjects(),
     cachedNotes(),

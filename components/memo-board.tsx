@@ -28,7 +28,7 @@ interface Filters {
 
 /**
  * /memo board: instant filters (no submit button — every change updates the
- * list immediately and syncs the URL via router.replace, ux-advice.md §5.2)
+ * list immediately and syncs the URL via router.replace)
  * over the already-loaded note list, plus the grouped list itself.
  */
 export function MemoBoard({

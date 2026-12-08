@@ -6,7 +6,7 @@ const DOT: Record<IntegrationHealth, string> = {
   unknown: 'bg-foreground/20',
 };
 
-/** One 연동 상태 row (ux-advice.md §5.8): a health dot + name + last-seen sentence. */
+/** One 연동 상태 row: a health dot + name + last-seen sentence. */
 export function IntegrationRow({
   name,
   health,

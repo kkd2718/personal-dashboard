@@ -1,4 +1,4 @@
-// Server-only Telegram Bot API client (phase 2b). Never logs the token or the
+// Server-only Telegram Bot API client. Never logs the token or the
 // full request URL — only HTTP status / generic error strings.
 if (typeof window !== 'undefined') {
   throw new Error('lib/telegram/client.ts is server-only');
@@ -13,7 +13,7 @@ export interface TelegramConfig {
 }
 
 /** Any of TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID/TELEGRAM_WEBHOOK_SECRET missing ->
- * null, meaning every Telegram feature is a silent no-op (see docs/PLAN_2b.md §0). */
+ * null, meaning every Telegram feature is a silent no-op. */
 export function telegramConfig(): TelegramConfig | null {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;

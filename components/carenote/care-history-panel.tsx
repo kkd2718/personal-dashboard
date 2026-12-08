@@ -1,6 +1,6 @@
 'use client';
 
-// CareNote history panel on the project detail page (PLAN_CARENOTE.md Addendum A2).
+// CareNote history panel on the project detail page.
 // Fetches its own wider range via loadCareHistoryAction — independent of the
 // calendar's month state, nothing persisted dashboard-side.
 import { useEffect, useMemo, useState } from 'react';
@@ -44,7 +44,7 @@ export function CareHistoryPanel() {
   const [statsExpanded, setStatsExpanded] = useState(false);
   const [viewMode, setViewMode] = useState<'calendar' | 'list'>('calendar');
 
-  // Matches loadCareHistoryAction's own range exactly (PLAN_CARENOTE.md Addendum A2/B1)
+  // Matches loadCareHistoryAction's own range exactly
   // so the month calendar can tell "already loaded" from "needs a fetch".
   const historyFrom = useMemo(() => addDaysStr(todayKST(), -339), []);
   const historyTo = useMemo(() => addDaysStr(todayKST(), 60), []);

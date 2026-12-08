@@ -213,7 +213,7 @@ export class LocalRepo implements Repo {
     });
   }
 
-  // --- project activity (machine-written, phase 2 collector) ---
+  // --- project activity (machine-written by the collector) ---
 
   listProjectActivity(): Promise<ProjectActivity[]> {
     return this.withLock((db) => [...db.projectActivity]);
@@ -557,7 +557,7 @@ export class LocalRepo implements Repo {
     });
   }
 
-  // --- calendar events (phase 3) ---
+  // --- calendar events ---
 
   listCalendarEvents(from: string, to: string): Promise<CalendarEvent[]> {
     return this.withLock((db) => db.calendarEvents.filter((e) => e.startDate <= to && e.endDate >= from));
@@ -580,7 +580,7 @@ export class LocalRepo implements Repo {
     });
   }
 
-  // --- review candidates (phase 3) ---
+  // --- review candidates ---
 
   listReviewCandidates(status?: ReviewCandidate['status']): Promise<ReviewCandidate[]> {
     return this.withLock((db) => db.reviewCandidates.filter((c) => !status || c.status === status));

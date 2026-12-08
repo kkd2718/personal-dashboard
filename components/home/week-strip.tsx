@@ -21,7 +21,7 @@ function fmtRange(weekStart: string): string {
 }
 
 /**
- * Home "이번 주" panel (ux-advice.md §5.1): a 7-day strip with queue bars and a
+ * Home "이번 주" panel: a 7-day strip with queue bars and a
  * short agenda, replacing the month calendar as the default home view (desktop
  * keeps a 월|주 toggle in the parent that swaps this out for <CommandCalendar>).
  */
@@ -47,7 +47,7 @@ export function WeekStrip({
   googleEvents: CalendarEvent[];
   projects: Project[];
   headerAction?: React.ReactNode;
-  /** Slim single-row header strip (PLAN_HOME2.md §Header): day numbers + up to 2
+  /** Slim single-row header strip: day numbers + up to 2
    * queue range labels, no agenda, no week nav — "캘린더 →" only. */
   compact?: boolean;
 }) {

@@ -12,7 +12,7 @@ const ROWS: { keys: string; label: string }[] = [
   { keys: 'Esc', label: '닫기' },
 ];
 
-/** `?` shortcut sheet (ux-advice.md §4.2). */
+/** `?` shortcut sheet. */
 export function ShortcutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
     <Sheet open={open} onClose={onClose} title="단축키">

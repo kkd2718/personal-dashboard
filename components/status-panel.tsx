@@ -6,8 +6,7 @@ import { ChevronDown, RefreshCw } from 'lucide-react';
 import type { Project } from '@/lib/types';
 import type { StatusItem } from '@/lib/status/types';
 
-// Light mode: soft filled card. Dark mode never fills a solid color slab
-// (ux-advice.md §3) — a 3px left border + tinted text on the surface color instead.
+// Dark: 3px left border + tinted text, never a solid fill (CLAUDE.md UI rule).
 const SEVERITY_STYLE: Record<StatusItem['severity'], string> = {
   critical:
     'border-red-300 bg-red-50 text-red-700 dark:border-border dark:border-l-[3px] dark:border-l-danger dark:bg-surface dark:text-danger',
@@ -40,7 +39,7 @@ export function StatusPanel({
   /** True when items come from the last /api/ingest snapshot (cloud, LOCAL_PROBES=0), not a live probe. */
   remote?: boolean;
   mobileUrgentOnly?: boolean;
-  /** Resolves item.projectId to a project link (§5.1: "each item links to its project"). */
+  /** Resolves item.projectId to a project link. */
   projects?: Project[];
 }) {
   const [items, setItems] = useState(initialItems);
@@ -75,7 +74,7 @@ export function StatusPanel({
   }, [remote, lastChecked]);
 
   const shownMobile = urgentOnly(items);
-  // Desktop: loud items (critical/warn) always open; info/ok collapse behind one toggle line (§5.1).
+  // Desktop: loud items (critical/warn) always open; info/ok collapse behind one toggle line.
   const loud = items.filter((i) => i.severity === 'critical' || i.severity === 'warn');
   const calm = items.filter((i) => i.severity === 'info' || i.severity === 'ok');
   const shownDesktop = showCalm ? items : loud;

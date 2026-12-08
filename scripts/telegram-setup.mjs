@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Telegram bot setup (phase 2b). Plain JS, Node >=18. Confirms the bot token,
+// Telegram bot setup. Confirms the bot token,
 // discovers TELEGRAM_CHAT_ID (from the last private message sent to the bot),
 // generates TELEGRAM_WEBHOOK_SECRET, registers the webhook + bot commands, and
 // optionally pushes the three env vars to Vercel and sends a test message.

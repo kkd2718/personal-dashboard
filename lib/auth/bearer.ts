@@ -14,7 +14,7 @@ export type BearerResult = 'missing-config' | 'unauthorized' | 'ok';
 /**
  * Checks `Authorization: Bearer <token>` against `expected`. If `expected` is
  * unset, returns 'missing-config' — callers must respond 503, never treat a
- * missing server-side token as "open" (rubric item 5, docs/PLAN_1b.md).
+ * missing server-side token as "open".
  */
 export function checkBearer(request: Request, expected: string | undefined): BearerResult {
   if (!expected) return 'missing-config';

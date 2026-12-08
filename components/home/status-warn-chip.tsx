@@ -11,7 +11,7 @@ import type { Project, ProjectActivity } from '@/lib/types';
 import type { StatusItem } from '@/lib/status/types';
 
 /**
- * Home header "⚠ 확인 필요 n" chip (PLAN_HOME2.md §Header): opens a Popover on
+ * Home header "⚠ 확인 필요 n" chip: opens a Popover on
  * desktop / Sheet on phone with StatusPanel's full content plus the project
  * activity list (both without their old standalone card chrome). Hidden entirely
  * in favor of a neutral "모두 정상" chip when there's nothing urgent.

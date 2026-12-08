@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 /**
- * Bottom sheet on mobile / centered dialog on desktop (ux-advice.md §4.6). Portal,
+ * Bottom sheet on mobile / centered dialog on desktop. Portal,
  * backdrop, drag handle, `max-h-[85dvh]`, safe-area bottom padding. Esc/backdrop
  * click to close; focus moves in on open and returns to the trigger on close.
  */

@@ -9,7 +9,7 @@ import { Chip } from '@/components/ui/chip';
 import { EmptyState } from '@/components/ui/empty-state';
 import type { CalendarEvent } from '@/lib/types';
 
-/** 캘린더 표시 section (§5.8): same visible-calendar state the calendar header
+/** 캘린더 표시 section: same visible-calendar state the calendar header
  * toggles (app_meta 'calendar:visible'), editable here too. */
 export function CalendarVisibilitySettings({
   googleEvents,

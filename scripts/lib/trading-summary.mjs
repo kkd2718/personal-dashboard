@@ -1,8 +1,7 @@
-// Plain JS, Node >=18. Builds the cloud-safe account summary from the local trading
+// Builds the cloud-safe account summary from the local trading
 // dashboard's GET endpoints (/api/overview, /api/health, /api/total_trend). Never POSTs.
 //
-// What leaves the PC (owner decision 2026-09-27: "화면을 가리지 않는 한에서 많이"):
-// real total + day change + a week of daily totals, and per account its label, group,
+// What leaves the PC: real total + day change + a week of daily totals, and per account its label, group,
 // currency, total value, cumulative return and daemon schedule. Never holdings,
 // sub-accounts, cash breakdowns or anything identifying an account at the broker.
 

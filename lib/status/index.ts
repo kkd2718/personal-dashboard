@@ -33,7 +33,7 @@ export interface StatusPanelData {
 
 /**
  * Status panel data source: live local probes normally, or the last cloud
- * ingest snapshot when LOCAL_PROBES=0 (see docs/PLAN_1b.md §4).
+ * ingest snapshot when LOCAL_PROBES=0.
  */
 export async function getStatusPanelData(repo: Repo, projects: Project[]): Promise<StatusPanelData> {
   if (process.env.LOCAL_PROBES === '0') {

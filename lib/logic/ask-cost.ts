@@ -18,7 +18,7 @@ export interface Price extends Rates {
 
 export const ASK_MODELS: readonly AskModel[] = ['claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5'];
 
-/** Official prices (lead-supplied 2026-10-18). `ASK_PRICES_JSON` overrides per model. */
+/** Official prices (as of 2026-10-18). `ASK_PRICES_JSON` overrides per model. */
 export const PRICES: Record<AskModel, Price | null> = {
   'claude-opus-5-5': { input: 4, cacheWrite5m: 5, cacheWrite1h: 8, cacheRead: 0.2, output: 20 },
   'claude-sonnet-5-5': { input: 2, cacheWrite5m: 2.5, cacheWrite1h: 4, cacheRead: 0.1, output: 10 },

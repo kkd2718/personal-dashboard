@@ -1,4 +1,4 @@
-// Plain JS, Node >=18. Bounded retry for the collector's network calls: only transient
+// Bounded retry for the collector's network calls: only transient
 // network errors and 502/503/504 are retried (total wait <= 20 s with the default delays).
 
 export const RETRY_STATUSES = [502, 503, 504];

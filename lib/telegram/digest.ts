@@ -1,4 +1,4 @@
-// Daily digest orchestration (phase 2b), extracted from app/api/cron/daily so it
+// Daily digest orchestration, extracted from app/api/cron/daily so it
 // can be unit-tested with a fake repo + fake sender (no Next.js route needed).
 import type { CalendarEvent, Deadline, Project, ProjectDetail, ReviewJob, Task, TradingSummary } from '@/lib/types';
 import { staleGoogleAccounts } from '@/lib/logic/integrations';
@@ -136,7 +136,6 @@ export async function runDigest(
   }
   if (failed) return 'failed';
 
-  // Settings §5.8 연동 상태 rows read this back (PLAN_UX.md decision 3).
   await repo.setMeta('integration:telegram', { at: new Date().toISOString(), detail: '다이제스트 전송' });
   return 'sent';
 }

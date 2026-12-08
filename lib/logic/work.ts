@@ -1,4 +1,4 @@
-// Owner's clinic work shifts (docs/PLAN_WORK_SCHEDULE.md). Pure, framework-free.
+// Owner's clinic work shifts. Pure, framework-free.
 import { addDaysStr, startOfIsoWeek } from '@/lib/logic/dates';
 
 export const WORK_SHIFTS_META_KEY = 'work:shifts';

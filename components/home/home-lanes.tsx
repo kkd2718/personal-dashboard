@@ -19,7 +19,7 @@ function isTabKey(v: string | null | undefined): v is TabKey {
 }
 
 /**
- * Home v2 four-lane layout (PLAN_HOME2.md §Layout): desktop shows all four lanes
+ * Home v2 four-lane layout: desktop shows all four lanes
  * in a grid at once; phone shows one at a time behind sticky segmented tabs
  * (default 할 일), persisted to localStorage and `?tab=` (server-read, passed in
  * as `initialTab` so there's no client-only searchParams read / hydration risk).

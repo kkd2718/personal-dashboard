@@ -1,4 +1,4 @@
-// Haiku title cleanup for AX task_create (docs/PLAN_ASK.md §6). Any doubt, failure or
+// Haiku title cleanup for AX task_create. Any doubt, failure or
 // budget condition returns the rule-based title, so this can only improve a proposal.
 import type { AskClient } from '@/lib/ask/client';
 import { addSpend, loadSpend, type SpendRepo } from '@/lib/ask/spend';

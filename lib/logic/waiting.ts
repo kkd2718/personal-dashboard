@@ -1,4 +1,4 @@
-// Reply-waiting tracker (docs/PLAN_AX.md §7): items the owner is waiting on, matched
+// Reply-waiting tracker: items the owner is waiting on, matched
 // against Gmail by the per-account Apps Script. Pure.
 import type { JevQuestion } from '@/lib/ai/jev';
 import type { Proposal } from '@/lib/logic/ax-proposal';

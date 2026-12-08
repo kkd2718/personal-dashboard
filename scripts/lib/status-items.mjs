@@ -1,4 +1,4 @@
-// Plain JS, Node >=18. Mirrors lib/status/{types,git}.ts's rules for the collector
+// Mirrors lib/status/{types,git}.ts's rules for the collector
 // (which can't import .ts files without a stripping loader). Pure functions.
 
 const SEVERITY_RANK = { critical: 0, warn: 1, info: 2, ok: 3 };

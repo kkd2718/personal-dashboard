@@ -366,7 +366,7 @@ export function TaskBoard({
         )}
       </div>
 
-      {/* Desktop: three-column drag board. Mobile has no drag (ux-advice.md §7); a
+      {/* Desktop: three-column drag board. Mobile has no drag; a
           segmented list + row ⋯ menu replaces it below. */}
       <div className="hidden md:block">
         <DndContext id="task-board"

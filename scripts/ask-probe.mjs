@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// One tiny Haiku call to verify the Anthropic SDK shapes (docs/PLAN_ASK.md step 0).
+// One tiny Haiku call to verify the Anthropic SDK shapes.
 // Prints stop_reason, block types and usage — never the key.
 // Usage: node --env-file=.env.local scripts/ask-probe.mjs [model]
 import Anthropic from '@anthropic-ai/sdk';

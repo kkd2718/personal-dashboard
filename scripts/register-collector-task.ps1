@@ -1,4 +1,4 @@
-# Registers (or replaces) the Windows Scheduled Task that runs the phase 2a
+# Registers (or replaces) the Windows Scheduled Task that runs the
 # status collector hourly. Idempotent: safe to re-run. Not run automatically by
 # the implementer — the planner runs this after review.
 #

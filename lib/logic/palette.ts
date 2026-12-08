@@ -1,4 +1,4 @@
-/** ⌘K command palette (ux-advice.md §4.1). No search API — the whole index is
+/** ⌘K command palette. No search API — the whole index is
  * built server-side and passed to the client, then fuzzy-matched here. */
 
 export type PaletteKind = 'page' | 'project' | 'paper' | 'review' | 'create' | 'action';

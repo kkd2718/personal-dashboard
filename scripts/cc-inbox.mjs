@@ -1,10 +1,9 @@
 #!/usr/bin/env node
-// SessionStart hook (phase 2a): delivers a project's open agent tasks + memos
-// "sent" to it into that project's Claude Code session, and (Post-3 polish) the
+// SessionStart hook: delivers a project's open agent tasks + memos
+// "sent" to it into that project's Claude Code session, and the
 // Command Center recording protocol block for every managed project. Also the
 // Stop hook that nudges once per session when it committed but never refreshed
-// docs/cc-status.json. Plain JS, must run under Node 18 (WSL's system node — no
-// --env-file, no TS stripping, no import attributes).
+// docs/cc-status.json.
 //
 // Usage:
 //   node cc-inbox.mjs hook            # SessionStart: reads {cwd, session_id} from stdin
@@ -35,8 +34,7 @@ import {
   statusStateText,
 } from './lib/cc-hook.mjs';
 
-// import.meta.dirname/filename need Node >=20.11 — this script must run on Node 18
-// (WSL), so derive both from import.meta.url instead.
+// Node 18 (WSL): no import.meta.dirname/filename.
 const THIS_FILE = fileURLToPath(import.meta.url);
 const SCRIPT_PATH = path.resolve(process.argv[1] ?? THIS_FILE);
 const ROOT = path.resolve(path.dirname(THIS_FILE), '..');

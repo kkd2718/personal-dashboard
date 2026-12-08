@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 /**
- * Shared four-lane chrome (PLAN_HOME2.md §Layout): sticky header (title, count,
+ * Shared four-lane chrome: sticky header (title, count,
  * optional "전체 →"), a scrollable body capped on desktop so lanes don't stretch
  * to match each other's height, and an optional footer (e.g. "+ 할 일").
  */

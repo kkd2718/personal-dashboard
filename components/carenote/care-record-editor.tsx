@@ -1,6 +1,6 @@
 'use client';
 
-// Add/edit one CareNote record (PLAN_CARENOTE.md §2). Talks only through the
+// Add/edit one CareNote record. Talks only through the
 // carenote server actions — no dashboard-side persistence.
 import { useMemo, useState, useTransition } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';

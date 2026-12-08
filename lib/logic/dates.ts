@@ -100,7 +100,7 @@ const DAY_MS = 24 * HOUR_MS;
 const WEEK_MS = 7 * DAY_MS;
 
 /**
- * Humanized Korean relative time (docs/reviews/ux-advice.md §6): `방금` / `n분 전` /
+ * Humanized Korean relative time: `방금` / `n분 전` /
  * `n시간 전` (< 24h) / `어제` / `n일 전` (< 14d) / `n주 전` (< 8w) / `n개월 전` (< 12m) /
  * else the absolute year+month. Future instants use the same buckets with `후` instead
  * of `전` (`내일`, `n일 후`, ...). Never renders raw hours beyond a day ("644시간 전").
@@ -126,7 +126,7 @@ export function relTime(iso: string, now: string): string {
 
 const WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토'];
 
-/** Absolute Korean date label (ux-advice.md §6): `10월 15일 (목)`, with the year
+/** Absolute Korean date label: `10월 15일 (목)`, with the year
  * prefixed only when `dateStr`'s year differs from `today`'s. */
 export function absoluteDateLabel(dateStr: string, today: string): string {
   const d = toUtcDate(dateStr);
@@ -137,7 +137,7 @@ export function absoluteDateLabel(dateStr: string, today: string): string {
 }
 
 /** Converts an ISO instant to its Asia/Seoul calendar date ('YYYY-MM-DD') and
- * clock time ('HH:mm'). Used to convert Google Calendar event instants (phase 3). */
+ * clock time ('HH:mm'). Used to convert Google Calendar event instants. */
 export function kstDateTime(iso: string): { date: string; time: string } {
   const d = new Date(iso);
   const date = new Intl.DateTimeFormat('en-CA', {

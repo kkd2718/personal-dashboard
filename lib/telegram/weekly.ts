@@ -1,4 +1,4 @@
-// Sunday weekly review (docs/PLAN_AX.md §8), run from the evening cron: one message
+// Sunday weekly review, run from the evening cron: one message
 // listing slipped/stale items with per-item buttons (완료 / +1주 / 안 함).
 import { JEV_DAILY_LIMIT_AX, takeJevBudget } from '@/lib/ai/jev-budget';
 import type { Jev, JevQuestion } from '@/lib/ai/jev';

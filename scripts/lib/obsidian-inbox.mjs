@@ -1,5 +1,4 @@
-// Plain JS, Node >=18. Pure parse/rewrite for the Obsidian one-way inbox note
-// (phase 3, docs/PLAN_3.md §6). No filesystem access here — scripts/collector.mjs
+// Pure parse/rewrite for the Obsidian one-way inbox note. No filesystem access here — scripts/collector.mjs
 // reads/writes the file and calls these functions.
 import { createHash } from 'node:crypto';
 

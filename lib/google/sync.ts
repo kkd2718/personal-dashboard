@@ -1,4 +1,4 @@
-// Pure payload -> domain-object transform for POST /api/google/sync (phase 3).
+// Pure payload -> domain-object transform for POST /api/google/sync.
 // No repo/network access — the route calls repo.replaceCalendarEvents /
 // repo.upsertReviewCandidates with the results of these functions.
 import { addDaysStr, kstDateTime } from '@/lib/logic/dates';

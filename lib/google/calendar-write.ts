@@ -1,5 +1,5 @@
 // Orchestration for /cal: insert into Google, then drop an optimistic row into the
-// dashboard so the event shows immediately (docs/PLAN_AX.md §5).
+// dashboard so the event shows immediately.
 import { addDaysStr, todayKST } from '@/lib/logic/dates';
 import { offDayEvents, type ShiftMonthSummary } from '@/lib/logic/work-announce';
 import type { Repo } from '@/lib/repo';

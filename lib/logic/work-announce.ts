@@ -1,4 +1,4 @@
-// "New monthly shift sheet" detection (docs/PLAN_AX.md §8a). Pure.
+// "New monthly shift sheet" detection. Pure.
 import { weekdayOf } from '@/lib/logic/dates';
 import type { NewEvent } from '@/lib/logic/new-event';
 import { parseShift, type WorkShift } from '@/lib/logic/work';

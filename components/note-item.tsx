@@ -196,7 +196,7 @@ export function NoteItem({
     });
   }
 
-  /** Status change with an undo toast (archive/done are the "destructive-ish" ones, §4.4). */
+  /** Status change with an undo toast (archive/done are the "destructive-ish" ones). */
   function runWithUndo(nextStatus: NoteStatus, message: string) {
     const prevStatus = note.status;
     startTransition(async () => {

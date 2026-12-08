@@ -45,7 +45,6 @@ export async function POST(request: Request) {
   );
 
   if (parsed.data.source === 'obsidian') {
-    // Settings §5.8 연동 상태 rows read this back (PLAN_UX.md decision 3).
     await getRepo().setMeta('integration:obsidian', { at: new Date().toISOString(), detail: '1건' });
   }
 

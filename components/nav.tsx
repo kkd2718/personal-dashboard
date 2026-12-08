@@ -33,7 +33,7 @@ const NAV_ITEMS = [
 ] as const;
 
 // Mobile keeps the phone thumb-first: no 논문 tab (reached via 프로젝트's segmented
-// control instead, ux-advice.md §2), and a raised (+) capture button in the middle.
+// control instead), and a raised (+) capture button in the middle.
 const MOBILE_NAV_ITEMS = [
   { href: '/', label: '홈', icon: Home },
   { href: '/memo', label: '메모', icon: StickyNote },

@@ -1,4 +1,4 @@
-// Plain JS, Node >=18. Pure pieces of the Command Center SessionStart/Stop hooks
+// Pure pieces of the Command Center SessionStart/Stop hooks
 // (see cc-inbox.mjs), split out so the decision logic is unit-testable without
 // stdin/git/fs plumbing.
 

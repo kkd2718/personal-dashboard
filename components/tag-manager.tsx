@@ -83,7 +83,7 @@ function TagActions({ tag, others }: { tag: string; others: string[] }) {
 }
 
 /**
- * "태그 ▾" popover next to the /memo filters (ux-advice.md §5.2): rename a tag,
+ * "태그 ▾" popover next to the /memo filters: rename a tag,
  * or merge it into another (single write, all notes) — replaces the old
  * always-visible 태그 관리 card.
  */

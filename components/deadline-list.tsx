@@ -9,7 +9,7 @@ import { Popover } from '@/components/ui/popover';
 import type { UpcomingItem } from '@/lib/logic/upcoming';
 
 /**
- * Right-rail "다가오는 30일" agenda (ux-advice.md §5.7): merges open deadlines +
+ * Right-rail "다가오는 30일" agenda: merges open deadlines +
  * pending reviews (see lib/logic/upcoming). Adding happens via the calendar's day
  * popover/sheet now, not a bottom form; only deadlines can be marked 완료 here
  * (reviews change status from the 논문 페이지).

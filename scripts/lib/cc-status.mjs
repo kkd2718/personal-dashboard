@@ -1,4 +1,4 @@
-// Plain JS, Node >=18. Parses docs/cc-status.json — written by a managed project's
+// Parses docs/cc-status.json — written by a managed project's
 // own Claude session per the Command Center protocol (see cc-inbox.mjs's SessionStart
 // block). Pure function, unit-tested from vitest.
 

@@ -6,7 +6,7 @@ import { Pencil } from 'lucide-react';
 import { updateProjectAction } from '@/app/actions/projects';
 import { useToast } from '@/components/ui/toast';
 
-/** Inline-editable "다음 액션" (ux-advice.md §4.3): click title -> field, ↵ saves,
+/** Inline-editable "다음 액션": click title -> field, ↵ saves,
  * Esc cancels, blur saves. */
 export function NextActionEditor({ projectId, nextAction }: { projectId: string; nextAction: string | null }) {
   const [editing, setEditing] = useState(false);

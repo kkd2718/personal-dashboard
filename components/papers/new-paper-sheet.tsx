@@ -14,7 +14,7 @@ const STAGES: { key: PaperStage; label: string }[] = [
   { key: 'writing', label: '작성중' },
 ];
 
-/** "+ 논문" button + sheet (ux-advice.md §5.5, previously missing from the UI). */
+/** "+ 논문" button + sheet. */
 export function NewPaperSheet() {
   const [open, setOpen] = useState(false);
   const [shortName, setShortName] = useState('');

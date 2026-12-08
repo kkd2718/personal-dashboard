@@ -23,7 +23,7 @@ const LINK_KIND_LABEL: Record<LinkRef['kind'], string> = {
 };
 
 /** Settings form for a project, opened from the detail page's ✎ 편집 sheet
- * (ux-advice.md §5.4) — never rendered inline on the page itself. */
+ * — never rendered inline on the page itself. */
 export function ProjectEditForm({ project, onSaved }: { project: Project; onSaved?: () => void }) {
   const [status, setStatus] = useState(project.status);
   const [summary, setSummary] = useState(project.summary);

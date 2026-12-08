@@ -1,4 +1,4 @@
-// Evening routine reminder (PLAN_ROUTINES.md §4), extracted from app/api/cron/evening
+// Evening routine reminder, extracted from app/api/cron/evening
 // so it can be unit-tested with a fake repo + fake sender.
 import { routineStatus } from '@/lib/logic/routines';
 import { loadRoutineDone, loadRoutineItems } from '@/lib/routines-data';

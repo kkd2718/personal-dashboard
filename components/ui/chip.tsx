@@ -10,7 +10,7 @@ const TONE: Record<Tone, string> = {
   success: 'bg-success-soft text-success',
 };
 
-/** Small pill label — status/kind/tag chips (ux-advice.md §3: 22px tall, 12px text). */
+/** Small pill label — status/kind/tag chips. */
 export function Chip({
   tone = 'neutral',
   className = '',

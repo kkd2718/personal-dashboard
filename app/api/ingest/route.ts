@@ -87,7 +87,7 @@ const bodySchema = z.object({
     .optional(),
 });
 
-/** For the status collector (phase 2) / scripts/push-status.mjs. Bearer-token auth (INGEST_TOKEN). */
+/** For the PC collector (scripts/collector.mjs). Bearer-token auth (INGEST_TOKEN). */
 export async function POST(request: Request) {
   const auth = checkBearer(request, process.env.INGEST_TOKEN);
   if (auth === 'missing-config') {
@@ -127,7 +127,6 @@ export async function POST(request: Request) {
       parsed.data.projectDetails.map((d) => repo.setMeta(projectDetailMetaKey(d.projectId), d))
     );
   }
-  // Settings §5.8 연동 상태 rows read this back (PLAN_UX.md decision 3).
   await repo.setMeta('integration:collector', {
     at: collectedAt,
     detail: `${parsed.data.projectActivity?.length ?? 0}개 프로젝트`,

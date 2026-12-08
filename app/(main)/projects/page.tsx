@@ -68,7 +68,7 @@ export default async function ProjectsPage({
         </div>
       )}
 
-      {/* 논문/리뷰 are reached from here on mobile — they aren't a bottom-nav tab (ux-advice.md §2). */}
+      {/* 논문/리뷰 are reached from here on mobile — they aren't a bottom-nav tab. */}
       <div className="flex gap-1 rounded-[var(--r-sm)] border border-border p-0.5 text-sm md:hidden">
         <span className="flex-1 rounded-[calc(var(--r-sm)-2px)] bg-accent px-3 py-1.5 text-center text-white">프로젝트</span>
         <Link href="/papers" className="flex-1 rounded-[calc(var(--r-sm)-2px)] px-3 py-1.5 text-center text-foreground/70 hover:bg-foreground/5">
@@ -102,7 +102,7 @@ export default async function ProjectsPage({
       ) : (
         <>
           {/* Desktop: flat row list per group, subgroup shown as a small label so a
-              near-empty subgroup never wastes 2/3 of a grid row (ux-advice.md §5.3). */}
+              near-empty subgroup never wastes 2/3 of a grid row. */}
           <div className="hidden flex-col gap-4 lg:flex">
             {Object.entries(grouped[active]).map(([subgroup, list]) => (
               <section key={subgroup} className="flex flex-col gap-1.5">

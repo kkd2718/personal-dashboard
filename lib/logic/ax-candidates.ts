@@ -1,5 +1,5 @@
 // Cheap deterministic prefilter: which open tasks/deadlines could a free-text message
-// be talking about? Keeps the single Jev request small (docs/PLAN_AX.md §6).
+// be talking about? Keeps the single Jev request small.
 import { normalize } from '@/lib/logic/capture';
 import type { Deadline, Project, Task } from '@/lib/types';
 

@@ -1,4 +1,5 @@
-// Manual tool-use loop for /ask (docs/PLAN_ASK.md §3.4): explicit control of the deadline,
+// Spec: docs/PLAN_ASK.md
+// Manual tool-use loop for /ask: explicit control of the deadline,
 // iteration cap and per-call spend. Assistant content (thinking blocks + signatures
 // included) is passed back verbatim between turns.
 import type Anthropic from '@anthropic-ai/sdk';
