@@ -24,7 +24,7 @@ export function normalizeTriageConfig(raw: unknown): TriageConfig {
 }
 
 /** Same pattern as Code.gs stripAttachmentNames_: file names never reach Telegram or Claude. */
-const ATTACHMENT_NAME_RE = /\S+\.(pdf|hwpx?|docx?|xlsx?|pptx?|csv|zip|7z|dcm|jpe?g|png|tiff?)\b/gi;
+export const ATTACHMENT_NAME_RE = /\S+\.(pdf|hwpx?|docx?|xlsx?|pptx?|csv|zip|7z|dcm|jpe?g|png|tiff?)\b/gi;
 
 export function stripAttachmentNames(text: string): string {
   return text.replace(ATTACHMENT_NAME_RE, '').replace(/\s+/g, ' ').trim();

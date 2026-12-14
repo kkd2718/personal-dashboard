@@ -30,8 +30,14 @@
  *                  state summary twice a day (GET /api/google/summary)
  *   SUMMARY_DOC_ID managed by the script (set on first run); clear it to create a new Doc
  *   SUMMARY_TITLE  optional Doc title (default 'Command Center 요약 (자동)')
+ *   DUET_MEMO      'true' on ONE account (main) only: turn self-sent '[CC] ...' mails into dashboard
+ *                  memos on the 5-minute triage run (needs Services > Gmail API enabled)
+ *   MEMO_SOURCE    'sent' (default, mail to yourself) or 'drafts'
+ *   MEMO_LABEL     label added to handled threads (default 'cc-memo/done'; 'none' = no label)
+ *   MEMO_ALIASES   optional comma list of your send-as addresses besides the account's own
+ *   MEMO_LAST      managed by the script (epoch seconds of the newest memo handled)
  *
- * Manual functions: setup, teardown, setupTriage, setupSummary, dedupeDeadlineEvents (removes duplicate
+ * Manual functions: setup, teardown, setupTriage, setupSummary, setupMemo, dedupeDeadlineEvents (removes duplicate
  * [CC:...] deadline events, capped per run — rerun until it logs left=0).
  */
 
@@ -212,66 +218,230 @@ function installMailTrigger_() {
   ScriptApp.newTrigger('triage').timeBased().everyMinutes(5).create();
 }
 
-/** Sends new inbox mail (since TRIAGE_LAST) to POST /api/google/mail-triage. No fetch when nothing is new. */
+/** Every 5 minutes: inbox triage, then (main account, DUET_MEMO=true) Duet memo collection. Memos run in a
+ * `finally` so they are not held back by an early return or an error in triage. */
 function triage() {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(0)) return; // a previous run is still going
   try {
     var props = requireProps_();
-    var nowSec = Math.floor(Date.now() / 1000);
-    var last = Number(getProp_('TRIAGE_LAST', '')) || nowSec - 10 * 60; // first run: last 10 minutes only
-    var me = Session.getActiveUser().getEmail();
-    var withBody = getProp_('TRIAGE_BODY', 'snippet') !== 'none';
-
-    var threads = GmailApp.search(getProp_('TRIAGE_QUERY', DEFAULT_TRIAGE_QUERY) + ' after:' + last, 0, 20);
-    var entries = [];
-    var scannedNewest = last;
-    for (var t = 0; t < threads.length; t++) {
-      var msgs = threads[t].getMessages();
-      for (var m = 0; m < msgs.length; m++) {
-        var msg = msgs[m];
-        var sec = Math.floor(msg.getDate().getTime() / 1000);
-        if (sec <= last) continue;
-        if (sec > scannedNewest) scannedNewest = sec;
-        var from = msg.getFrom();
-        if (me && from.indexOf(me) !== -1) continue;
-        var item = {
-          messageId: msg.getId(),
-          threadId: threads[t].getId(),
-          from: from.slice(0, 300),
-          subject: (msg.getSubject() || '').slice(0, 500),
-          receivedAt: msg.getDate().toISOString(),
-          link: 'https://mail.google.com/mail/?authuser=' + encodeURIComponent(me) + '#all/' + threads[t].getId(),
-        };
-        if (withBody) item.snippet = stripAttachmentNames_(msg.getPlainBody() || '').slice(0, 300);
-        entries.push({ sec: sec, item: item });
-      }
+    try {
+      triageInbox_(props);
+    } finally {
+      if (getProp_('DUET_MEMO', '') === 'true') collectMemos_(props);
     }
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Sends new inbox mail (since TRIAGE_LAST) to POST /api/google/mail-triage. No fetch when nothing is new. */
+function triageInbox_(props) {
+  var nowSec = Math.floor(Date.now() / 1000);
+  var last = Number(getProp_('TRIAGE_LAST', '')) || nowSec - 10 * 60; // first run: last 10 minutes only
+  var me = Session.getActiveUser().getEmail();
+  var withBody = getProp_('TRIAGE_BODY', 'snippet') !== 'none';
+
+  var threads = GmailApp.search(getProp_('TRIAGE_QUERY', DEFAULT_TRIAGE_QUERY) + ' after:' + last, 0, 20);
+  var entries = [];
+  var scannedNewest = last;
+  for (var t = 0; t < threads.length; t++) {
+    var msgs = threads[t].getMessages();
+    for (var m = 0; m < msgs.length; m++) {
+      var msg = msgs[m];
+      var sec = Math.floor(msg.getDate().getTime() / 1000);
+      if (sec <= last) continue;
+      if (sec > scannedNewest) scannedNewest = sec;
+      var from = msg.getFrom();
+      if (me && from.indexOf(me) !== -1) continue;
+      var item = {
+        messageId: msg.getId(),
+        threadId: threads[t].getId(),
+        from: from.slice(0, 300),
+        subject: (msg.getSubject() || '').slice(0, 500),
+        receivedAt: msg.getDate().toISOString(),
+        link: 'https://mail.google.com/mail/?authuser=' + encodeURIComponent(me) + '#all/' + threads[t].getId(),
+      };
+      if (withBody) item.snippet = stripAttachmentNames_(msg.getPlainBody() || '').slice(0, 300);
+      entries.push({ sec: sec, item: item });
+    }
+  }
+  if (entries.length === 0) {
+    // Nothing to send (e.g. only mail from this account itself): skip the request, but move on.
+    if (scannedNewest > last) PropertiesService.getScriptProperties().setProperty('TRIAGE_LAST', String(scannedNewest));
+    return;
+  }
+  // Oldest first, at most 50: TRIAGE_LAST only advances to the newest message actually sent, so
+  // any overflow is picked up by the next run instead of being skipped.
+  entries.sort(function (a, b) { return a.sec - b.sec; });
+  entries = entries.slice(0, 50);
+  var newest = entries[entries.length - 1].sec;
+  var messages = entries.map(function (e) { return e.item; });
+
+  var response = UrlFetchApp.fetch(props.ccUrl.replace(/\/$/, '') + '/api/google/mail-triage', {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + props.ccToken },
+    payload: JSON.stringify({ account: props.account, messages: messages }),
+    muteHttpExceptions: true,
+  });
+  var code = response.getResponseCode();
+  // Advance only on success; on failure the next run resends and the server dedupes by message id.
+  if (code === 200) PropertiesService.getScriptProperties().setProperty('TRIAGE_LAST', String(newest));
+  Logger.log('triage() -> HTTP ' + code + ', messages=' + messages.length);
+}
+
+/** Main account only: checks the Gmail advanced service, makes sure the 5-minute trigger exists (memos ride
+ * on `triage`) and runs one pass. */
+function setupMemo() {
+  requireProps_();
+  if (getProp_('DUET_MEMO', '') !== 'true') throw new Error('Set DUET_MEMO=true (on ONE account) first.');
+  if (typeof Gmail === 'undefined') throw new Error('Enable the Gmail advanced service (Services > Gmail API) first.');
+  installMailTrigger_();
+  collectMemos_(requireProps_());
+  Logger.log('Memo setup complete: installed the 5-minute trigger and ran one pass.');
+}
+
+/** Own addresses: the active user plus MEMO_ALIASES (comma list of send-as addresses), lower-cased. */
+function memoOwners_() {
+  var list = [Session.getActiveUser().getEmail()].concat(getProp_('MEMO_ALIASES', '').split(','));
+  return list.map(function (s) { return String(s).trim().toLowerCase(); }).filter(function (s) { return s; });
+}
+
+/** 'A <a@x>, b@y' -> ['a@x', 'b@y'], lower-cased. */
+function headerAddresses_(value) {
+  var text = value || '';
+  var angle = text.match(/<[^<>\s]+@[^<>\s]+>/g);
+  var found = angle ? angle.map(function (s) { return s.slice(1, -1); }) : text.match(/[^\s<>,;"']+@[^\s<>,;"']+/g) || [];
+  return found.map(function (s) { return s.toLowerCase(); });
+}
+
+function headerValue_(msg, name) {
+  var headers = (msg.payload && msg.payload.headers) || [];
+  for (var i = 0; i < headers.length; i++) {
+    if (headers[i].name.toLowerCase() === name.toLowerCase()) return headers[i].value || '';
+  }
+  return '';
+}
+
+function allIn_(addresses, owners) {
+  return addresses.every(function (a) { return owners.indexOf(a) !== -1; });
+}
+
+/** Duet hand-off: messages this account itself sent (or drafted) with a `[CC]` subject -> POST /api/google/memo.
+ * Only message-level labels SENT/DRAFT prove the account wrote the message (inbound mail never gets them,
+ * whatever its From says), so the checks run per message via the Advanced Gmail service, never per thread.
+ * Never throws; logs status and counts only. */
+function collectMemos_(props) {
+  try {
+    if (typeof Gmail === 'undefined') { Logger.log('memo: Gmail advanced service not enabled'); return; }
+    var source = getProp_('MEMO_SOURCE', 'sent') === 'drafts' ? 'drafts' : 'sent';
+    var required = source === 'sent' ? 'SENT' : 'DRAFT';
+    var nowSec = Math.floor(Date.now() / 1000);
+    var last = Number(getProp_('MEMO_LAST', '')) || nowSec - 86400; // first run: 1 day back
+    var owners = memoOwners_();
+
+    var ids = [];
+    var pageToken = null;
+    do {
+      var page = Gmail.Users.Messages.list('me', {
+        q: 'in:' + source + ' subject:CC after:' + last,
+        maxResults: 50,
+        pageToken: pageToken || undefined,
+      });
+      var found = page.messages || [];
+      for (var i = 0; i < found.length && ids.length < 200; i++) ids.push(found[i]);
+      pageToken = page.nextPageToken || null;
+    } while (pageToken && ids.length < 200);
+
+    var entries = [];
+    var rejected = 0;
+    var scannedNewest = last;
+    for (var k = 0; k < ids.length; k++) {
+      var msg = Gmail.Users.Messages.get('me', ids[k].id, {
+        format: 'metadata',
+        metadataHeaders: ['From', 'To', 'Cc', 'Bcc', 'Subject'],
+      });
+      var sec = Math.floor(Number(msg.internalDate) / 1000);
+      if (!(sec > last)) continue;
+      if (sec > scannedNewest) scannedNewest = sec;
+      var labels = msg.labelIds || [];
+      if (labels.indexOf(required) === -1 || labels.indexOf('SPAM') !== -1 || labels.indexOf('TRASH') !== -1) { rejected++; continue; }
+      var subject = headerValue_(msg, 'Subject');
+      if (!/^\s*\[CC\]/i.test(subject)) { rejected++; continue; }
+      var from = headerAddresses_(headerValue_(msg, 'From'))[0];
+      // A draft may carry no From header; the DRAFT label already proves this account wrote it.
+      if (!from && source === 'drafts') from = String(Session.getEffectiveUser().getEmail()).toLowerCase();
+      if (!from || owners.indexOf(from) === -1) { rejected++; continue; }
+      if (source === 'sent') {
+        var to = headerAddresses_(headerValue_(msg, 'To'));
+        var everyone = to.concat(headerAddresses_(headerValue_(msg, 'Cc')), headerAddresses_(headerValue_(msg, 'Bcc')));
+        if (to.length === 0 || !allIn_(everyone, owners)) { rejected++; continue; }
+      }
+      entries.push({ sec: sec, id: ids[k].id, threadId: ids[k].threadId, from: from, subject: subject.slice(0, 300) });
+    }
+
+    var store = PropertiesService.getScriptProperties();
     if (entries.length === 0) {
-      // Nothing to send (e.g. only mail from this account itself): skip the request, but move on.
-      if (scannedNewest > last) PropertiesService.getScriptProperties().setProperty('TRIAGE_LAST', String(scannedNewest));
+      if (scannedNewest > last) store.setProperty('MEMO_LAST', String(scannedNewest));
+      if (rejected > 0) Logger.log('memo: nothing to send, rejected=' + rejected);
       return;
     }
-    // Oldest first, at most 50: TRIAGE_LAST only advances to the newest message actually sent, so
-    // any overflow is picked up by the next run instead of being skipped.
+    // Oldest first, at most 20 and ~100KB of payload: MEMO_LAST only advances to the newest message actually
+    // sent, so the overflow is picked up by the next run.
     entries.sort(function (a, b) { return a.sec - b.sec; });
-    entries = entries.slice(0, 50);
-    var newest = entries[entries.length - 1].sec;
-    var messages = entries.map(function (e) { return e.item; });
+    var items = [];
+    var newest = last;
+    var size = 0;
+    for (var n = 0; n < entries.length && items.length < 20; n++) {
+      var e = entries[n];
+      var item = {
+        messageId: e.id,
+        threadId: e.threadId,
+        from: e.from,
+        subject: e.subject,
+        body: (GmailApp.getMessageById(e.id).getPlainBody() || '').slice(0, 4000),
+        sentAt: new Date(e.sec * 1000).toISOString(),
+      };
+      size += JSON.stringify(item).length;
+      if (items.length > 0 && size > 100000) break;
+      items.push({ sec: e.sec, item: item });
+      newest = e.sec;
+    }
+    entries = items;
 
-    var response = UrlFetchApp.fetch(props.ccUrl.replace(/\/$/, '') + '/api/google/mail-triage', {
+    var response = UrlFetchApp.fetch(props.ccUrl.replace(/\/$/, '') + '/api/google/memo', {
       method: 'post',
       contentType: 'application/json',
       headers: { Authorization: 'Bearer ' + props.ccToken },
-      payload: JSON.stringify({ account: props.account, messages: messages }),
+      payload: JSON.stringify({ account: props.account, memos: entries.map(function (e) { return e.item; }) }),
       muteHttpExceptions: true,
     });
     var code = response.getResponseCode();
-    // Advance only on success; on failure the next run resends and the server dedupes by message id.
-    if (code === 200) PropertiesService.getScriptProperties().setProperty('TRIAGE_LAST', String(newest));
-    Logger.log('triage() -> HTTP ' + code + ', messages=' + messages.length);
-  } finally {
-    lock.releaseLock();
+    if (code === 200) {
+      labelMemoThreads_(response, entries);
+      store.setProperty('MEMO_LAST', String(newest));
+    }
+    Logger.log('memo -> HTTP ' + code + ', memos=' + entries.length + ', rejected=' + rejected);
+  } catch (e) {
+    Logger.log('memo: error ' + e.name);
+  }
+}
+
+/** Marks threads whose memo the server accepted. Mail is only labelled, never deleted, archived or marked read. */
+function labelMemoThreads_(response, entries) {
+  var name = getProp_('MEMO_LABEL', 'cc-memo/done');
+  if (name === 'none') return;
+  try {
+    var accepted = JSON.parse(response.getContentText()).accepted || [];
+    var label = GmailApp.getUserLabelByName(name) || GmailApp.createLabel(name);
+    entries.forEach(function (e) {
+      if (accepted.indexOf(e.item.messageId) === -1) return;
+      var thread = GmailApp.getThreadById(e.item.threadId);
+      if (thread) thread.addLabel(label);
+    });
+  } catch (e) {
+    Logger.log('memo: label error ' + e.name);
   }
 }
 

@@ -8,7 +8,8 @@ export interface ParsedCapture {
 }
 
 const TAG_RE = /#([\p{L}\p{N}_-]+)/gu;
-const MENTION_RE = /@([\p{L}\p{N}_-]+)/gu;
+// Not after a word character, so an email address (`kim@uni.ac.kr`) is never a mention.
+const MENTION_RE = /(?<![\p{L}\p{N}_])@([\p{L}\p{N}_-]+)/gu;
 const URL_RE = /^https?:\/\/\S+$/i;
 
 function normalize(s: string): string {
