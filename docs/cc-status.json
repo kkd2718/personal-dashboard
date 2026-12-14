@@ -1,16 +1,24 @@
 {
-  "updatedAt": "2026-12-08T10:45:00+09:00",
-  "focus": "주석 정리 + 규칙 테스트/훅 강제 + proxy 공개 경로 강화 배포",
+  "updatedAt": "2026-12-14T14:30:00+09:00",
+  "focus": "Duet 역할 분담: 대시보드=기록·상태판·즉시 푸시. 캘린더 미러 중복 수정, Drive 요약 설계 중",
   "next": [
+    "캘린더 미러 수정(fix/calendar-mirror-dupes) 사용자 확인 → Apps Script 반영 + dedupeDeadlineEvents 실행",
+    "Drive 요약 내보내기(설계 docs/plans/drive-summary.md → 구현)",
+    "3·4·7번(아침 요약 축소·메일 알림 허용 목록·주간 정리 시간) 사용자 확정 대기",
+    "/ask 끄기 또는 예산 축소(Drive 요약 이후)",
+    "Duet→대시보드 메모 수집(라벨/제목 메일 → Apps Script)",
     "새 세션에서 주석 위생 훅(PostToolUse) 실제 동작 확인",
     "트레이딩 세션: pending 장기화 시 warning 전환 또는 sync_stale 경고 확인",
-    "다음 프로젝트 세션 Stop 때 push-status 실반영 확인",
-    "(선택) 두 Apps Script에 새 Code.gs 재붙여넣기 — 답장 대기 첨부명 제거(서버에서 이미 차단)",
-    "(선택) 브리핑 일부 항목 로드 실패 시 ⚠️ 안내 줄",
-    "논문 알림(PubMed)은 나중에"
+    "다음 프로젝트 세션 Stop 때 push-status 실반영 확인"
   ],
-  "blockers": [],
+  "blockers": [
+    "3·4·7번 사용자 확정 전"
+  ],
   "done": [
+    {
+      "date": "2026-12-14",
+      "text": "캘린더 마감 미러 중복 수정: 먼 마감 검색, 중복 정리(상한 200/회), 수동 dedupe 함수(b18c1fb, 브랜치)"
+    },
     {
       "date": "2026-12-08",
       "text": "라우트 인증·server action requireUser·.mjs 동일성 테스트, 주석 위생 훅, proxy 공개 경로 정확 매칭, /api/status 인증, login next 외부 이동 차단(b8348c1)"
@@ -46,10 +54,6 @@
     {
       "date": "2026-10-21",
       "text": "시장·계좌 브리핑 표기: 200일선/52주 고점 기준 앞으로, BRK-B 신고가, 섹터 열 정렬, 메모 80자"
-    },
-    {
-      "date": "2026-10-21",
-      "text": "브리핑 분리 + VM accounts → trading:summary 수신 배포(1393a17)"
     }
   ],
   "checklist": [
@@ -310,6 +314,48 @@
       "text": "주석 위생 훅 실제 세션에서 동작 확인",
       "status": "todo",
       "section": "대시보드",
+      "owner": "me"
+    },
+    {
+      "text": "캘린더 마감 미러 중복 수정",
+      "status": "doing",
+      "section": "Duet 분담",
+      "owner": "agent"
+    },
+    {
+      "text": "Drive 요약 내보내기",
+      "status": "doing",
+      "section": "Duet 분담",
+      "owner": "agent"
+    },
+    {
+      "text": "텔레그램 아침 요약 시장·계좌·루틴만",
+      "status": "blocked",
+      "section": "Duet 분담",
+      "owner": "me"
+    },
+    {
+      "text": "메일 즉시 알림 허용 목록만",
+      "status": "blocked",
+      "section": "Duet 분담",
+      "owner": "me"
+    },
+    {
+      "text": "/ask 끄기·예산 축소",
+      "status": "todo",
+      "section": "Duet 분담",
+      "owner": "agent"
+    },
+    {
+      "text": "Duet→대시보드 메모 수집",
+      "status": "todo",
+      "section": "Duet 분담",
+      "owner": "agent"
+    },
+    {
+      "text": "일요일 주간 정리 1시간 이동",
+      "status": "blocked",
+      "section": "Duet 분담",
       "owner": "me"
     }
   ]
