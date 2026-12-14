@@ -2,6 +2,7 @@ import { after, NextResponse } from 'next/server';
 import { constantTimeEqual } from '@/lib/auth/bearer';
 import { answerCallbackQuery, editMessageText, sendChatAction, sendMessage, telegramConfig } from '@/lib/telegram/client';
 import { createAskClient } from '@/lib/ask/client';
+import { ASK_OFF_NOTICE, askEnabled } from '@/lib/ask/enabled';
 import { runAsk, type AskDeps } from '@/lib/ask/run';
 import { loadSpend } from '@/lib/ask/spend';
 import { cleanTaskTitle } from '@/lib/ask/title';
@@ -73,7 +74,10 @@ export const maxDuration = 60;
 
 const RECENT_UPDATES_KEY = 'telegram:updates:recent';
 
-const HELP_TEXT = '메모는 그냥 보내면 저장돼요. @프로젝트 #태그 지원 · /today · /deadlines · /done 1 (루틴 완료, /done 알렌 5 = 개수) · /cal 내일 오후 3시 치과 (캘린더에 바로 추가) · /send @프로젝트 내용 (그 프로젝트 Claude 세션으로 전달, 메시지에 답장해도 됨) · /remind 내일 9시 약 (정시 알림, /reminds 목록, /remind 취소 2) · /waits (답장 대기 목록) · /ask 질문 (대시보드에 묻기, /ask+ Sonnet, /ask! Opus, 답변에 답장하면 이어서) · /budget (API 예산) · /macro (시장 스냅샷)\n/ask 답변에 답장(reply)하면 30분 동안 대화가 이어져요. 그 뒤의 답장은 메모로 저장되니 /ask 로 다시 물어보세요.';
+const HELP_BASE = '메모는 그냥 보내면 저장돼요. @프로젝트 #태그 지원 · /today · /deadlines · /done 1 (루틴 완료, /done 알렌 5 = 개수) · /cal 내일 오후 3시 치과 (캘린더에 바로 추가) · /send @프로젝트 내용 (그 프로젝트 Claude 세션으로 전달, 메시지에 답장해도 됨) · /remind 내일 9시 약 (정시 알림, /reminds 목록, /remind 취소 2) · /waits (답장 대기 목록) · /budget (API 예산) · /macro (시장 스냅샷)';
+const HELP_ASK_COMMAND = ' · /ask 질문 (대시보드에 묻기, /ask+ Sonnet, /ask! Opus, 답변에 답장하면 이어서)';
+const HELP_ASK_NOTE = '\n/ask 답변에 답장(reply)하면 30분 동안 대화가 이어져요. 그 뒤의 답장은 메모로 저장되니 /ask 로 다시 물어보세요.';
+const helpText = () => (askEnabled() ? HELP_BASE.replace(' · /budget', `${HELP_ASK_COMMAND} · /budget`) + HELP_ASK_NOTE : HELP_BASE);
 
 /** Telegram Bot API webhook. Always 200s (Telegram retries non-2xx) —
  * failures are reported to the chat, not via the HTTP status. */
@@ -115,7 +119,7 @@ export async function POST(request: Request) {
   }
 
   // /ask and replies to an /ask answer run after the response so Telegram never retries a slow webhook.
-  const ask = await askRequest(update);
+  const ask = askEnabled() ? await askRequest(update) : null;
   if (ask) {
     after(() => runAsk(askDeps(request), ask).catch(() => {}));
     await getRepo().setMeta('integration:telegram', { at: new Date().toISOString(), detail: '메시지 수신' }).catch(() => {});
@@ -225,13 +229,13 @@ async function handle(text: string, deps: AxDeps, replyToText: string | null = n
     case 'budget':
       await sendMessage(await buildBudget());
       return;
-    case 'ask': // handled before this switch (askRequest); unreachable
-      await sendMessage(HELP_TEXT);
+    case 'ask': // with ASK_ENABLED=1 askRequest already took it; otherwise it is switched off
+      await sendMessage(askEnabled() ? helpText() : ASK_OFF_NOTICE);
       return;
     case 'help':
     case 'start':
     case 'unknown':
-      await sendMessage(HELP_TEXT);
+      await sendMessage(helpText());
   }
 }
 

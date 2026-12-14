@@ -414,7 +414,7 @@ export function formatBudget(p: Pace, rec: { cycle: SpendRecord; day: SpendRecor
   const gap = p.allowedUsd - p.spentUsd;
   const status = p.exhausted ? '예산 소진' : p.ahead ? `페이스 초과 ${usd2(-gap)}` : `페이스 여유 ${usd2(gap)}`;
   const lines = [
-    `<b>💰 /ask 예산</b> ${md(p.cycle.start)}–${md(addDaysStr(p.cycle.nextStart, -1))} (${p.cycle.dayIndex + 1}/${p.cycle.days}일째)`,
+    `<b>💰 API 예산</b> ${md(p.cycle.start)}–${md(addDaysStr(p.cycle.nextStart, -1))} (${p.cycle.dayIndex + 1}/${p.cycle.days}일째)`,
     `크레딧 ${usd2(p.creditUsd)} · 예비 ${usd2(p.creditUsd - p.usableUsd)} · 사용 가능 ${usd2(p.usableUsd)}`,
     `지출 ${usd2(p.spentUsd)} · 오늘까지 허용 ${usd2(p.allowedUsd)} · ${status}`,
     `남은 ${usd2(p.remainingUsd)} · 오늘(${md(today)}) ${usd2(rec.day.usd)} (${rec.day.calls}회)`,

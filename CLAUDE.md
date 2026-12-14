@@ -171,7 +171,8 @@ project's DB password isn't always available/known. Setup scripts (`db:*`, `tele
   (`/mailrule`): only allow-listed senders alert, everything else is marked seen with no Jev call; dedupe by message id, 502 on Telegram failure.
   `task_create` intent: a free-text request to add a task (or a `할 일:`/`todo:` prefix, which skips intent classification) becomes a
   ➕ proposal; project from `@mention`, else a confident Jev project choice, else none; applied via `repo.createTask` on 적용.
-  **ask (`docs/PLAN_ASK.md`)**: Telegram `/ask <question>` (`/ask+` Sonnet, `/ask!` Opus; reply to an answer = follow-up, 30 min) on the
+  **ask (`docs/PLAN_ASK.md`)** — **off by default**: the webhook answers `/ask` with a notice and treats replies as memos unless `ASK_ENABLED=1`
+  (`lib/ask/enabled.ts`); the mail/macro/title Claude features and `/budget` stay on. Telegram `/ask <question>` (`/ask+` Sonnet, `/ask!` Opus; reply to an answer = follow-up, 30 min) on the
   Claude API (`@anthropic-ai/sdk`, `ANTHROPIC_API_KEY`). The webhook (`maxDuration` 60) returns 200 and runs `lib/ask/run.ts` in `after()`; manual
   tool loop (`lib/ask/loop.ts`) over read-only tools (`lib/ask/tools.ts`: no env/meta/trading accounts/`#비공개` memos); the only write path is
   `propose_change` (`lib/ask/propose.ts`, max 3) -> the AX pending/적용 flow (adds `send_memo`, `deadline_create` kinds). Routing: one Jev
