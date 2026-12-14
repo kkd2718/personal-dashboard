@@ -1,14 +1,18 @@
 {
-  "updatedAt": "2026-12-14T15:10:00+09:00",
-  "focus": "Duet 분담 1·2·4·7번 main 배포 완료, Apps Script 반영은 사용자, 6번 설계 중",
+  "updatedAt": "2026-12-14T15:20:00+09:00",
+  "focus": "Duet 분담 1·2·4·6·7번 main 배포, Apps Script 반영·/ask 끄기 대기",
   "next": [
-    "(사용자) 두 계정 Apps Script에 새 Code.gs 붙여 넣기 → main: dedupeDeadlineEvents 반복, WRITE_SUMMARY=true + setupSummary",
-    "Drive 요약 Doc 생성 확인 후 /ask 끄기(5번)",
-    "Duet→대시보드 메모 수집(6번) 설계 → 구현",
-    "Duet 일요일 정리 끄기(사용자, 대시보드 주간 정리 확인 후)"
+    "(사용자) 메인 계정 Code.gs 재붙여넣기 + Gmail API 서비스 + DUET_MEMO=true + setupMemo, [CC] 시험 메일",
+    "(사용자) dedupeDeadlineEvents 반복, WRITE_SUMMARY=true + setupSummary, Doc 폴더 이동",
+    "Drive 요약 확인 후 /ask 끄기(5번)",
+    "다음 일요일 주간 정리 미리보기 확인 → Duet 일요일 정리 끄기"
   ],
   "blockers": [],
   "done": [
+    {
+      "date": "2026-12-14",
+      "text": "Duet→대시보드 메모 수집([CC] 나에게 보낸 메일 → #duet 메모, 사칭 방지) 배포"
+    },
     {
       "date": "2026-12-14",
       "text": "Drive 요약 내보내기(/api/google/summary + Code.gs exportSummary), 메일 즉시 알림 허용 목록만, 주간 정리 다음 주 근무·미팅 미리보기 배포(569541c)"
@@ -44,10 +48,6 @@
     {
       "date": "2026-10-24",
       "text": "지난 할 일 정리: 완료 10·연기 5 (프로젝트 세션에 메모 전달)"
-    },
-    {
-      "date": "2026-10-21",
-      "text": "상태 경고 정책: 같은 문제는 한 번만 알림, 24h 지속 시 할 일 1개, trading 알림 id 고정(59bd641)"
     }
   ],
   "checklist": [
@@ -342,7 +342,7 @@
     },
     {
       "text": "Duet→대시보드 메모 수집",
-      "status": "doing",
+      "status": "done",
       "section": "Duet 분담",
       "owner": "agent"
     },
