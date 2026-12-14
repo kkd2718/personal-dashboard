@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeRepo } from '@/lib/ask/fixtures';
 import { ASK_CONV_META_KEY, type AskConv } from '@/lib/logic/ask-conv';
 import { parseBrief } from '@/lib/logic/market-brief';
@@ -52,6 +52,30 @@ beforeEach(() => {
   h.afterCbs.length = 0;
   vi.clearAllMocks();
   h.repo = fakeRepo().repo;
+  vi.stubEnv('ASK_ENABLED', '1');
+});
+afterEach(() => vi.unstubAllEnvs());
+
+describe('telegram webhook /ask disabled (default)', () => {
+  beforeEach(() => vi.stubEnv('ASK_ENABLED', ''));
+
+  it('/ask, /ask+ and /ask! answer with the notice and never reach Claude', async () => {
+    for (const text of ['/ask 이번 주 마감?', '/ask+ x', '/ask! y']) expect((await post({ text })).status).toBe(200);
+    expect(h.afterCbs).toHaveLength(0);
+    expect(h.runAsk).not.toHaveBeenCalled();
+    expect(h.handleFreeText).not.toHaveBeenCalled();
+    expect(h.sendMessage.mock.calls.map((c) => c[0])).toEqual(Array(3).fill('/ask 는 꺼졌어요. 질문은 Duet에게 해 주세요.'));
+  });
+
+  it('a reply to an old answer is a plain memo, and /help drops the /ask parts', async () => {
+    h.repo = fakeRepo({ meta: { [ASK_CONV_META_KEY]: conv() } }).repo;
+    await post({ text: '그 중 제일 급한 건?', reply_to_message: { message_id: 101 } });
+    expect(h.afterCbs).toHaveLength(0);
+    expect(h.handleFreeText.mock.calls.map((c) => c[1])).toEqual(['그 중 제일 급한 건?']);
+    await post({ text: '/help' });
+    expect(h.sendMessage.mock.calls[0][0]).not.toContain('/ask');
+    expect(h.sendMessage.mock.calls[0][0]).toContain('/budget (API 예산)');
+  });
 });
 
 describe('telegram webhook /ask', () => {
@@ -128,7 +152,7 @@ describe('telegram webhook /ask', () => {
     await post({ text: '/budget' });
     expect(h.afterCbs).toHaveLength(0);
     expect(h.runAsk).not.toHaveBeenCalled();
-    expect(h.sendMessage.mock.calls[0][0]).toContain('/ask 예산');
+    expect(h.sendMessage.mock.calls[0][0]).toContain('API 예산');
   });
 
   it('/macro without a snapshot says so; with one it shows the market message', async () => {
