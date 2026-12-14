@@ -235,9 +235,9 @@ async function handle(text: string, deps: AxDeps, replyToText: string | null = n
   }
 }
 
-const MAIL_RULE_USAGE = '사용법: /mailrule list · /mailrule allow a@b.com · /mailrule deny @b.com · /mailrule remove a@b.com';
+const MAIL_RULE_USAGE = '허용 목록에 있는 발신자의 메일만 알려줘요. 사용법: /mailrule list · /mailrule allow a@b.com · /mailrule deny @b.com · /mailrule remove a@b.com';
 
-/** `/mailrule`: edits the mail-triage allow/deny lists (always alert / never alert). */
+/** `/mailrule`: edits the mail-triage allow/deny lists. Only allow-listed senders alert. */
 async function handleMailRule(arg: string): Promise<string> {
   const repo = getRepo();
   const cmd = parseMailRule(arg);
@@ -249,8 +249,8 @@ async function handleMailRule(arg: string): Promise<string> {
   }
   const show = (list: string[]) => (list.length > 0 ? list.map(escapeHtml).join(', ') : '(없음)');
   return `<b>📧 메일 규칙</b>
-항상 알림: ${show(cfg.allow)}
-알림 안 함: ${show(cfg.deny)}`;
+알림 받을 발신자(허용 목록만 알림): ${show(cfg.allow)}
+차단: ${show(cfg.deny)}`;
 }
 
 /** `/wait`: lists, edits (from/subject/days) closes or reopens a reply-wait by list number or id. */

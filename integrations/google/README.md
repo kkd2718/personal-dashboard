@@ -106,8 +106,7 @@ Google Calendar 웹 → 왼쪽에서 캘린더 이름에 마우스 오버 → �
   스니펫 안의 파일명(`*.pdf` 등)은 스크립트와 서버에서 한 번씩 지웁니다.
 - 선택 속성: `TRIAGE_BODY=none`(본문 전송 끄기), `TRIAGE_QUERY`(기본 `in:inbox -category:promotions -category:social -category:forums`).
   `TRIAGE_LAST`는 스크립트가 관리합니다(첫 실행은 최근 10분만).
-- 판단: 허용 목록 발신자는 항상 알림, 거부 목록은 절대 안 함, 나머지는 AI가 "지금 처리할 메일인지"
-  판단(하루 300회 한도, 넘으면 허용 목록만). 텔레그램 `/mailrule allow a@b.com`, `/mailrule deny @b.com`,
+- 판단: **허용 목록 발신자의 메일만** 알림이 갑니다(거부 목록은 허용보다 우선, 목록에 없는 메일은 알림 없음). 텔레그램 `/mailrule allow a@b.com`, `/mailrule deny @b.com`,
   `/mailrule remove …`, `/mailrule list`로 목록을 관리합니다. 서버에 저장되는 건 메시지 id(중복 방지)와 카운터뿐입니다.
 
 ## 4. 중지하려면

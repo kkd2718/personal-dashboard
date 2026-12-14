@@ -487,5 +487,3 @@ export function formatMailAlert(mails: TriageMail[]): string {
   if (mails.length > shown.length) blocks.push(`…외 ${mails.length - shown.length}건`);
   return blocks.join('\n\n');
 }
-
-export const MAIL_CAP_NOTICE = '📧 메일 분류 한도 도달 — 허용 목록만 알림';
