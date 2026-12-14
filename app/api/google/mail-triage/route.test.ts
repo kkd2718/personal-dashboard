@@ -14,15 +14,14 @@ let sendResult: Sent = OK;
 const sendMessage = vi.fn<(text: string) => Promise<Sent>>(async () => sendResult);
 vi.mock('@/lib/telegram/client', () => ({ sendMessage: (t: string) => sendMessage(t), telegramConfig: () => ({}) }));
 
-// Fake Jev: records the state it was asked about and answers with the current `attention`.
-let attention = 0.9;
+// Fake Jev: any call is recorded; the route must never make one.
 const asked: string[] = [];
 vi.mock('@/lib/ai/jev', () => ({
   jevToken: () => 'k',
   createJev: () => ({
     ask: async (state: string) => {
       asked.push(state);
-      return { attention: { type: 'noul', p: attention } };
+      return { attention: { type: 'noul', p: 0.99 } };
     },
   }),
 }));
@@ -48,7 +47,6 @@ beforeEach(() => {
   vi.clearAllMocks();
   meta.clear();
   asked.length = 0;
-  attention = 0.9;
   sendResult = OK;
   process.env.GOOGLE_SYNC_TOKEN = TOKEN;
 });
@@ -81,47 +79,42 @@ describe('POST /api/google/mail-triage', () => {
     expect(sendMessage.mock.calls[0][0]).toContain('Please review');
   });
 
-  it('Jev threshold: 0.69 stays quiet, 0.71 alerts', async () => {
+  it('a sender on no list: no alert, no Jev call, no budget use, but marked seen', async () => {
     const { POST } = await import('./route');
-    attention = 0.69;
-    await POST(post({ account: 'a', messages: [msg()] }));
+    const res = await POST(post({ account: 'a', messages: [msg()] }));
+    expect(await res.json()).toEqual({ ok: true, processed: 1, alerted: 0 });
+    expect(asked).toHaveLength(0);
     expect(sendMessage).not.toHaveBeenCalled();
-    attention = 0.71;
-    await POST(post({ account: 'a', messages: [msg({ messageId: 'm2', subject: 'Another' })] }));
-    expect(sendMessage).toHaveBeenCalledTimes(1);
+    expect([...meta.keys()].some((k) => k.startsWith('jev:count:'))).toBe(false);
+    expect(await (await POST(post({ account: 'a', messages: [msg()] }))).json()).toMatchObject({ processed: 0 });
+  });
+
+  it('a legacy stored threshold is ignored', async () => {
+    const { POST } = await import('./route');
+    meta.set('mail:triage:config', { allow: ['sender.example.org'], threshold: 0.99 });
+    expect(await (await POST(post({ account: 'a', messages: [msg()] }))).json()).toMatchObject({ alerted: 1 });
   });
 
   it('snippets: stripped of file names; dropped for a kill-switched account', async () => {
     const { POST } = await import('./route');
     const snippet = '결과는 첨부 scan.pdf 확인';
+    meta.set('mail:triage:config', { allow: ['sender.example.org'], noBodyAccounts: ['main'] });
     await POST(post({ account: 'amc', messages: [msg({ snippet })] }));
-    expect(asked[0]).toContain('내용: 결과는 첨부 확인');
-    expect(asked[0]).not.toContain('.pdf');
+    expect(sendMessage.mock.calls[0][0]).toContain('결과는 첨부 확인');
+    expect(sendMessage.mock.calls[0][0]).not.toContain('.pdf');
 
-    asked.length = 0;
-    meta.set('mail:triage:config', { noBodyAccounts: ['main'] });
     await POST(post({ account: 'main', messages: [msg({ messageId: 'm9', subject: 'Other', snippet })] }));
-    expect(asked[0]).not.toContain('내용:');
+    expect(sendMessage.mock.calls[1][0]).not.toContain('결과는');
   });
 
   it('the same message id twice is processed once; the same letter in two accounts alerts once a day', async () => {
     const { POST } = await import('./route');
+    meta.set('mail:triage:config', { allow: ['sender.example.org'] });
     await POST(post({ account: 'a', messages: [msg()] }));
     const again = await (await POST(post({ account: 'a', messages: [msg()] }))).json();
     expect(again).toMatchObject({ processed: 0, alerted: 0 });
     await POST(post({ account: 'b', messages: [msg({ messageId: 'other-id', subject: 'Fwd: Please review' })] }));
     expect(sendMessage).toHaveBeenCalledTimes(1);
-  });
-
-  it('budget exhausted: no Jev call, one cap notice per day', async () => {
-    const { POST } = await import('./route');
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
-    meta.set(`jev:count:mail:${today}`, 300);
-    await POST(post({ account: 'a', messages: [msg()] }));
-    await POST(post({ account: 'a', messages: [msg({ messageId: 'm2', subject: 'More' })] }));
-    expect(asked).toHaveLength(0);
-    expect(sendMessage).toHaveBeenCalledTimes(1);
-    expect(sendMessage.mock.calls[0][0]).toContain('한도');
   });
 
   it('a retryable Telegram failure (429/5xx/network) answers 502 and the mail is retried, not lost', async () => {

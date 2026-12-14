@@ -10,7 +10,6 @@ import {
   senderAddress,
   stripAttachmentNames,
   triageDecision,
-  triageState,
   unseen,
   type TriageMail,
 } from './mail-triage';
@@ -68,16 +67,18 @@ describe('text helpers', () => {
     expect(stripAttachmentNames('see report.docx and scan.dcm')).toBe('see and');
     expect(stripAttachmentNames('plain text stays')).toBe('plain text stays');
   });
-  it('triageState omits 내용 without a snippet', () => {
-    expect(triageState(mail())).not.toContain('내용:');
-    expect(triageState(mail({ snippet: 'hello' }))).toContain('\n내용: hello');
-  });
   it('formatMailAlert batches at most 5, with a snippet line and the link', () => {
     const many = Array.from({ length: 7 }, (_, i) => mail({ messageId: `m${i}`, snippet: i === 0 ? 'first line' : undefined }));
     const text = formatMailAlert(many);
     expect(text).toContain('📧 <b>Editor</b> · Decision on X\nfirst line\nhttps://mail.google.com/');
     expect(text).toContain('…외 2건');
     expect(text.match(/📧/g)).toHaveLength(5);
+  });
+});
+
+describe('config', () => {
+  it('ignores a legacy threshold key', () => {
+    expect(normalizeTriageConfig({ allow: ['A@b.com'], threshold: 0.8 })).toEqual({ allow: ['a@b.com'], deny: [], noBodyAccounts: [] });
   });
 });
 

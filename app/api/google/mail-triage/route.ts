@@ -1,13 +1,8 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { checkBearer } from '@/lib/auth/bearer';
-import { createJev, jevToken } from '@/lib/ai/jev';
-import { jevMailLimit, takeJevBudget } from '@/lib/ai/jev-budget';
 import {
-  ATTENTION_QUESTION,
-  MAIL_CAP_NOTICE_KEY,
   MAIL_TRIAGE_CONFIG_KEY,
-  TRIAGE_THRESHOLD,
   crossAccountKey,
   isRetryableSendFailure,
   mailAlertedKey,
@@ -16,14 +11,13 @@ import {
   rememberSeen,
   stripAttachmentNames,
   triageDecision,
-  triageState,
   unseen,
   type TriageMail,
 } from '@/lib/logic/mail-triage';
 import { addDaysStr, todayKST } from '@/lib/logic/dates';
 import { getRepo } from '@/lib/repo';
 import { sendMessage, telegramConfig } from '@/lib/telegram/client';
-import { MAIL_CAP_NOTICE, formatMailAlert } from '@/lib/telegram/format';
+import { formatMailAlert } from '@/lib/telegram/format';
 import { createAskClient } from '@/lib/ask/client';
 import { sendMailAlert, summarizeAll, type MailAlertDeps } from '@/lib/telegram/mail-actions';
 
@@ -55,7 +49,7 @@ const bodySchema = z.object({
 });
 
 /** For the 5-minute `triage` trigger of integrations/google/Code.gs (one per account). Mail
- * content only travels to Telegram/Jev; only message ids and counters are stored. */
+ * content only travels to Telegram/Claude; only message ids and counters are stored. */
 export async function POST(request: Request) {
   const startedAt = Date.now();
   const auth = checkBearer(request, process.env.GOOGLE_SYNC_TOKEN);
@@ -96,26 +90,13 @@ export async function POST(request: Request) {
   const seen = (await repo.getMeta<string[]>(mailSeenKey(account))) ?? [];
   const fresh = unseen(mails, seen);
   const alerted = new Set((await repo.getMeta<string[]>(mailAlertedKey(today))) ?? []);
-  const threshold = cfg.threshold ?? TRIAGE_THRESHOLD;
-  const jev = createJev({ token: jevToken(process.env, request.headers) });
 
   const toAlert: TriageMail[] = [];
   const keys = new Set<string>();
-  let capped = false;
   for (const m of fresh) {
     const key = crossAccountKey(m);
     if (alerted.has(key) || keys.has(key)) continue; // same letter already alerted today (either account)
-    const decision = triageDecision(m, cfg);
-    if (decision === 'deny') continue;
-    if (decision === 'ask') {
-      if (!jev) continue;
-      if (!(await takeJevBudget(repo, 'mail', today, jevMailLimit()))) {
-        capped = true;
-        continue;
-      }
-      const attention = (await jev.ask(triageState(m), { attention: ATTENTION_QUESTION }))?.attention;
-      if (attention?.type !== 'noul' || attention.p < threshold) continue;
-    }
+    if (triageDecision(m, cfg) !== 'allow') continue; // only allow-listed senders alert; the rest is seen and dropped
     keys.add(key);
     toAlert.push(m);
   }
@@ -175,10 +156,6 @@ export async function POST(request: Request) {
   if (sentKeys.size > 0 && (!sendError || client)) {
     await repo.setMeta(mailAlertedKey(today), [...alerted, ...sentKeys]);
     await pruneAlerted(repo, today);
-  }
-
-  if (capped && telegramConfig() && (await repo.getMeta<string>(MAIL_CAP_NOTICE_KEY)) !== today) {
-    if ((await sendMessage(MAIL_CAP_NOTICE)).ok) await repo.setMeta(MAIL_CAP_NOTICE_KEY, today);
   }
 
   const alertedCount = client ? sentKeys.size : sendError ? 0 : toAlert.length;
