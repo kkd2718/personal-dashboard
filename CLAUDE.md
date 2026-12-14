@@ -76,6 +76,10 @@ anon/authenticated get nothing) — see `docs/reviews/plan-advice.md` §5 for wh
 - `GET /api/google/summary` (`GOOGLE_SYNC_TOKEN`) — rendered Korean state summary (`lib/logic/drive-summary.ts`, no
   trading/`#비공개`/mail content, emails reduced to domains); the main account's Apps Script `exportSummary` overwrites one Google Doc
   with it at 06:30/18:30 KST for the Duet assistant (`WRITE_SUMMARY`, `setupSummary`; `integration:summary` row).
+- `POST /api/google/memo` (`GOOGLE_SYNC_TOKEN`) — Duet hand-off: the main account's `triage` run posts self-sent `[CC]` mails
+  (message-level SENT/DRAFT label checked in Code.gs via the Advanced Gmail service; `OWNER_EMAILS` exact match server-side, unset -> 503)
+  as inbox memos via `createNoteFromText` (`lib/logic/duet-memo.ts`; `#duet` tag, externalId `gmail:memo:<id>`, seen list
+  `mail:memo:seen`, 50/day). `DUET_MEMO=true` + `setupMemo`; `MEMO_SOURCE=sent|drafts`.
 - `GET /api/export` (session required) — full JSON dump of every table (Supabase free tier has no
   automated backups).
 - `GET /api/cron/daily` (`CRON_SECRET`, called by Vercel — see `vercel.json`) — daily heartbeat.
@@ -188,7 +192,8 @@ project's DB password isn't always available/known. Setup scripts (`db:*`, `tele
 - Comments state WHY/invariants only — no change history, dates, phase tags, or `ux-advice.md §`/`PLAN §`/review citations
   (design rationale lives in docs/; a file implementing a spec may carry one `Spec: docs/PLAN_X.md` header line).
 - Never log tokens, mail/event bodies, memo text or message content — HTTP status/ids only. Mail snippets <= 300 chars with
-  attachment names stripped before they reach storage, Jev, Claude or Telegram.
+  attachment names stripped before they reach storage, Jev, Claude or Telegram. Exception: owner-written `[CC]` self-mail memos
+  (`/api/google/memo`) are stored as inbox memos, capped 2000 chars after quoted/forwarded parts and attachment names are cut.
 - Server-only modules start with `if (typeof window !== 'undefined') throw new Error('<path> is server-only')`.
 - Collector/hook scripts (`scripts/collector.mjs`, `cc-inbox.mjs`, `routine-count.mjs`, `scripts/lib/*.mjs`) must run on WSL's
   Node 18: no `import.meta.dirname/filename`, `--env-file`, TS stripping or import attributes; env via `scripts/lib/env.mjs`.

@@ -50,6 +50,7 @@ describe('parseCapture', () => {
   });
 
   it('leaves projectId null for an unmatched mention', () => {
+    expect(parseCapture('kim@brainct.ac.kr 에게 회신', projects).projectId).toBeNull();
     const r = parseCapture('@unknown hi', projects);
     expect(r.projectId).toBeNull();
     expect(r.body).toBe('@unknown hi');

@@ -16,6 +16,7 @@ const PUBLIC_PREFIXES = [
   '/api/google/sync',
   '/api/google/waiting',
   '/api/google/summary',
+  '/api/google/memo',
   '/api/google/mail-triage',
   '/api/trading/brief',
 ];
