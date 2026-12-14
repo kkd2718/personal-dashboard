@@ -3,6 +3,7 @@ import { deadline, project, task } from './ax-fixtures';
 import {
   buildWeeklyReview,
   deadlineClusters,
+  buildNextWeek,
   formatWeekly,
   isSunday,
   weeklyKeyboard,
@@ -104,5 +105,68 @@ describe('format and keyboard', () => {
     expect(kb.inline_keyboard[1][0].callback_data).toBe('w:abc1234567:2:d');
     for (const b of kb.inline_keyboard.flat()) expect(Buffer.byteLength(b.callback_data)).toBeLessThanOrEqual(64);
     expect(weeklyKeyboard('x', [item('done')]).inline_keyboard).toEqual([]);
+  });
+});
+
+describe('buildNextWeek', () => {
+  const SUN = '2026-10-18'; // next week = 10/19..10/25
+  const ev = (o: Partial<import('@/lib/types').CalendarEvent>): import('@/lib/types').CalendarEvent => ({
+    id: 'g:primary:e', account: 'g', calendarName: 'Main', title: 'x', startDate: '2026-10-20', endDate: '2026-10-20',
+    startTime: '14:00', endTime: null, location: null, updatedAt: '', ...o,
+  });
+
+  it('shift label, events sorted all-day first, empty days omitted', () => {
+    const nw = buildNextWeek(SUN, [{ date: '2026-10-19', code: 'A1' }, { date: '2026-10-21', code: 'off' }], [
+      ev({ title: '랩미팅' }),
+      ev({ title: '학회', startTime: null }),
+    ], null)!;
+    expect(nw.from).toBe('2026-10-19');
+    expect(nw.to).toBe('2026-10-25');
+    expect(nw.days.map((d) => d.date)).toEqual(['2026-10-19', '2026-10-20', '2026-10-21']);
+    expect(nw.days[0].shift).toBe('13층 1조 10:00–20:00');
+    expect(nw.days[1].events.map((e) => e.title)).toEqual(['학회', '랩미팅']);
+    expect(nw.days[2].shift).toBe('휴무');
+  });
+
+  it('drops 알바, off events on off days, hidden calendars and deadline mirrors', () => {
+    const nw = buildNextWeek(
+      SUN,
+      [{ date: '2026-10-21', code: 'off' }],
+      [
+        ev({ title: '알바 근무' }),
+        ev({ title: 'off', startDate: '2026-10-21', endDate: '2026-10-21' }),
+        ev({ title: 'secret', calendarName: 'Hidden' }),
+        ev({ title: '📝 논문 마감', startTime: null }),
+        ev({ title: 'keep' }),
+      ],
+      ['Main'],
+      ['📝 논문 마감']
+    )!;
+    expect(nw.days.flatMap((d) => d.events.map((e) => e.title))).toEqual(['keep']);
+  });
+
+  it('multi-day: listed on its start day with a (~M/D) suffix; undefined when empty', () => {
+    const nw = buildNextWeek(SUN, [], [ev({ title: '출장', startDate: '2026-10-21', endDate: '2026-10-23', startTime: null })], null)!;
+    expect(nw.days).toHaveLength(1);
+    expect(nw.days[0].events[0].title).toBe('출장 (~10/23)');
+    expect(buildNextWeek(SUN, [], [], null)).toBeUndefined();
+  });
+
+  it('on a weekday the window is the next Mon-Sun', () => {
+    expect(buildNextWeek('2026-10-15', [{ date: '2026-10-19', code: 'A1' }], [], null)?.from).toBe('2026-10-19');
+  });
+});
+
+describe('formatWeekly preview', () => {
+  const base = { items: [], more: 0, clusters: [] };
+  it('renders lines, caps events at 4 with 외 N, escapes titles', () => {
+    const events = Array.from({ length: 6 }, (_, i) => ({ time: null, title: i === 0 ? 'A<b>' : `e${i}` }));
+    const text = formatWeekly({ ...base, nextWeek: { from: '2026-10-19', to: '2026-10-25', days: [{ date: '2026-10-19', shift: '휴무', events }] } }, '2026-10-18');
+    expect(text).toContain('<b>📅 다음 주</b>');
+    expect(text).toContain('월 10/19 · 휴무 · 종일 A&lt;b&gt;');
+    expect(text).toContain('외 2건');
+  });
+  it('a legacy review without nextWeek renders unchanged', () => {
+    expect(formatWeekly(base, '2026-10-18')).not.toContain('다음 주');
   });
 });

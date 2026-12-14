@@ -1,14 +1,20 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Jev, JevAnswer } from '@/lib/ai/jev';
 import { deadline, project, task } from '@/lib/logic/ax-fixtures';
+import type { CalendarEvent } from '@/lib/types';
 import type { PendingWeekly } from '@/lib/logic/weekly-review';
 import { applyWeeklyAction, runWeekly, type WeeklyRepo } from './weekly';
 
 const SUNDAY = '2026-10-18';
 const THURSDAY = '2026-10-15';
 
-function fakeRepo(over: { tasks?: ReturnType<typeof task>[]; deadlines?: ReturnType<typeof deadline>[] } = {}) {
-  const store: Record<string, unknown> = {};
+const calEvent = (o: Partial<CalendarEvent>): CalendarEvent => ({
+  id: 'g:primary:e', account: 'g', calendarName: 'Main', title: 'x', startDate: '2026-10-20', endDate: '2026-10-20',
+  startTime: '14:00', endTime: '15:00', location: null, updatedAt: '2026-10-01T00:00:00Z', ...o,
+});
+
+function fakeRepo(over: { tasks?: ReturnType<typeof task>[]; deadlines?: ReturnType<typeof deadline>[]; events?: CalendarEvent[]; shifts?: Array<{ date: string; code: string }> } = {}) {
+  const store: Record<string, unknown> = over.shifts ? { 'work:shifts': { at: 'x', shifts: over.shifts } } : {};
   const notes: Array<{ id: string; body: string; status?: string; projectId?: string | null; source: string }> = [];
   const repo = {
     getMeta: async <T,>(k: string) => (k in store ? (store[k] as T) : null),
@@ -21,6 +27,8 @@ function fakeRepo(over: { tasks?: ReturnType<typeof task>[]; deadlines?: ReturnT
     listDeadlines: vi.fn(async () => over.deadlines ?? [deadline({ id: 'd1', title: 'late deadline', dueDate: '2026-10-10' })]),
     updateDeadline: vi.fn(async () => deadline({ id: 'd1', title: 'x' })),
     listProjects: vi.fn(async () => [project({ id: 'p1', slug: 'p', name: 'P' })]),
+    listReviews: vi.fn(async () => []),
+    listCalendarEvents: vi.fn(async () => over.events ?? []),
     createNote: vi.fn(async (input: { body: string; projectId?: string | null; source: string }) => {
       const n = { id: `n${notes.length + 1}`, ...input };
       notes.push(n);
@@ -68,6 +76,25 @@ describe('runWeekly', () => {
     expect(await runWeekly(repo, send, SUNDAY, { force: false, jev: null })).toBe('skipped-empty');
     expect(send).not.toHaveBeenCalled();
     expect(store['telegram:weekly:lastSent']).toBe(SUNDAY);
+  });
+
+  it('only a next-week preview: still sent, and kept in the pending record', async () => {
+    const { repo, store } = fakeRepo({ tasks: [], deadlines: [], events: [calEvent({ title: '랩미팅' })], shifts: [{ date: '2026-10-19', code: 'A1' }] });
+    const send = sendOk();
+    expect(await runWeekly(repo, send, SUNDAY, { force: false, jev: null })).toBe('sent');
+    expect(send.mock.calls[0][0]).toContain('📅 다음 주');
+    expect(send.mock.calls[0][0]).toContain('월 10/19 · 13층 1조 10:00–20:00');
+    expect(send.mock.calls[0][0]).toContain('화 10/20 · 14:00 랩미팅');
+    const rec = Object.values(store).find((v) => (v as { type?: string })?.type === 'weekly') as PendingWeekly;
+    expect(rec.review.nextWeek?.days).toHaveLength(2);
+  });
+
+  it('a failing calendar read omits the preview but the review still goes out', async () => {
+    const { repo } = fakeRepo();
+    repo.listCalendarEvents.mockRejectedValueOnce(new Error('db'));
+    const send = sendOk();
+    expect(await runWeekly(repo, send, SUNDAY, { force: false, jev: null })).toBe('sent');
+    expect(send.mock.calls[0][0]).not.toContain('다음 주');
   });
 
   it('sender failure: failed, lastSent not set', async () => {

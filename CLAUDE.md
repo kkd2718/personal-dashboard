@@ -158,7 +158,7 @@ project's DB password isn't always available/known. Setup scripts (`db:*`, `tele
   `/api/google/sync`, which marks replies, classifies via Jev (budgeted) and sends one 📬 alert; digest lists stale waits.
   Waiting hardening: `OWNER_EMAILS` (comma list, never hardcoded) excludes own mail; `/wait <n|id> reopen`; list writes re-read and
   merge by id. Slice 5: Sunday weekly review from the evening cron (`lib/telegram/weekly.ts`, `lib/logic/weekly-review.ts`; `?weekly=1`
-  forces): overdue/stale/project items with ✅/+1주/✖ buttons (pending `type:'weekly'`, 72h, per-item claim), project snooze via
+  forces): overdue/stale/project items with ✅/+1주/✖ buttons (pending `type:'weekly'`, 72h, per-item claim) plus a 📅 다음 주 preview of next Mon–Sun shifts + calendar events (`buildNextWeek`; 알바/off/deadline-mirror events dropped, reads fail soft; the preview alone is enough to send), project snooze via
   `ResolvedProjectItem.state:'snooze'` (`lib/project-checklist.ts` is the shared core of the home-lane action).
   Slice 6: first time a month's shifts (>= 20 days) reach `/api/google/sync` => one Telegram summary (`lib/logic/work-announce.ts`,
   `app_meta work:announced`, first run only seeds); `WORK_OFF_EVENTS=1` also creates timed `off` events. Slice 7: mail triage —
