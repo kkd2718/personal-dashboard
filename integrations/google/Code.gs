@@ -26,6 +26,9 @@
  *   WORK_NAME      the name cell of YOUR row in that sheet. Only that row is read; only
  *                  {date, code} pairs are sent (never the name or other rows).
  *   WORK_MONTHS_BACK months before the current one to read (default 1)
+ *
+ * Manual functions: setup, teardown, setupTriage, dedupeDeadlineEvents (removes duplicate
+ * [CC:...] deadline events, capped per run — rerun until it logs left=0).
  */
 
 var DEFAULT_GMAIL_QUERY =
@@ -341,41 +344,113 @@ function collectWorkShifts_() {
 }
 
 var CC_MARKER_RE = /\[CC:([^\]]+)\]/;
+var DELETE_CAP = 200;
+var DELETE_BUDGET_MS = 240000;
+
+/** Groups [CC:key] marker events by key. Events without a marker are never included. */
+function groupMarkerEvents_(events) {
+  var byKey = {};
+  for (var i = 0; i < events.length; i++) {
+    var m = CC_MARKER_RE.exec(events[i].getDescription() || '');
+    if (m) (byKey[m[1]] = byKey[m[1]] || []).push(events[i]);
+  }
+  return byKey;
+}
+
+/** Picks the one event to keep for a key: prefers one already on the wanted date and title
+ * (when d is given), else the first. */
+function chooseKeep_(list, d) {
+  if (d) {
+    for (var i = 0; i < list.length; i++) {
+      var ev = list[i];
+      if (ev.getTitle() === d.title && ev.isAllDayEvent() && formatLocal_(ev.getAllDayStartDate()) === d.date) return ev;
+    }
+  }
+  return list[0];
+}
+
+/** Capped deletion state: at most DELETE_CAP deletes and DELETE_BUDGET_MS of wall time. */
+function newDeleteBudget_() {
+  return { start: new Date().getTime(), deleted: 0, left: 0 };
+}
+
+/** Deletes a marker event if the budget allows; otherwise counts it as left. */
+function deleteMarkerEvent_(budget, ev) {
+  if (budget.deleted >= DELETE_CAP || new Date().getTime() - budget.start > DELETE_BUDGET_MS) {
+    budget.left++;
+    return false;
+  }
+  ev.deleteEvent();
+  budget.deleted++;
+  return true;
+}
 
 /** Upserts one all-day event per dashboard deadline (matched by the [CC:key] marker in
- * the description) and deletes marker events whose deadline is gone or done. Only
- * touches events carrying a marker — never the user's own events. */
+ * the description) and deletes marker events whose deadline is gone or done, plus extra
+ * copies of the same key. Only touches events carrying a marker — never the user's own. */
 function writeDeadlines_(deadlines) {
+  var budget = newDeleteBudget_();
   var cal = CalendarApp.getDefaultCalendar();
   var now = new Date();
-  var existing = cal.getEvents(new Date(now.getTime() - 30 * 864e5), new Date(now.getTime() + 400 * 864e5));
-  var byKey = {};
-  for (var i = 0; i < existing.length; i++) {
-    var m = CC_MARKER_RE.exec(existing[i].getDescription() || '');
-    if (m) byKey[m[1]] = existing[i];
+  var end = now.getTime() + 400 * 864e5;
+  for (var k = 0; k < deadlines.length; k++) {
+    var p = deadlines[k].date.split('-');
+    var t = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).getTime() + 2 * 864e5;
+    if (t > end) end = t;
   }
+  var byKey = groupMarkerEvents_(cal.getEvents(new Date(now.getTime() - 30 * 864e5), new Date(end)));
   var wanted = {};
-  var created = 0, updated = 0, removed = 0;
+  var created = 0, updated = 0, removed = 0, dupes = 0;
   for (var j = 0; j < deadlines.length; j++) {
     var d = deadlines[j];
     wanted[d.key] = true;
     var parts = d.date.split('-');
     var day = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-    var ev = byKey[d.key];
-    if (!ev) {
+    var list = byKey[d.key];
+    if (!list || !list.length) {
       cal.createAllDayEvent(d.title, day, { description: 'Command Center 마감 [CC:' + d.key + ']' });
       created++;
-    } else {
-      var changed = false;
-      if (ev.getTitle() !== d.title) { ev.setTitle(d.title); changed = true; }
-      if (!ev.isAllDayEvent() || formatLocal_(ev.getAllDayStartDate()) !== d.date) { ev.setAllDayDate(day); changed = true; }
-      if (changed) updated++;
+      continue;
+    }
+    var ev = chooseKeep_(list, d);
+    var changed = false;
+    if (ev.getTitle() !== d.title) { ev.setTitle(d.title); changed = true; }
+    if (!ev.isAllDayEvent() || formatLocal_(ev.getAllDayStartDate()) !== d.date) { ev.setAllDayDate(day); changed = true; }
+    if (changed) updated++;
+    for (var x = 0; x < list.length; x++) {
+      if (list[x] !== ev && deleteMarkerEvent_(budget, list[x])) dupes++;
     }
   }
   for (var key in byKey) {
-    if (!wanted[key]) { byKey[key].deleteEvent(); removed++; }
+    if (wanted[key]) continue;
+    for (var y = 0; y < byKey[key].length; y++) {
+      if (deleteMarkerEvent_(budget, byKey[key][y])) removed++;
+    }
   }
-  return '+' + created + '/~' + updated + '/-' + removed;
+  return '+' + created + '/~' + updated + '/-' + removed + '/dup ' + dupes +
+    (budget.left ? ' left ' + budget.left : '');
+}
+
+/** Manual cleanup: deletes duplicate [CC:key] events (keeps one per key) in
+ * now-30d .. now+3y. Never creates, never touches non-duplicates or unmarked events.
+ * Capped per run — run it again until "left 0". */
+function dedupeDeadlineEvents() {
+  var budget = newDeleteBudget_();
+  var now = new Date();
+  var events = CalendarApp.getDefaultCalendar().getEvents(
+    new Date(now.getTime() - 30 * 864e5), new Date(now.getTime() + 1096 * 864e5));
+  var byKey = groupMarkerEvents_(events);
+  var keys = 0;
+  for (var key in byKey) {
+    var list = byKey[key];
+    if (list.length < 2) continue;
+    keys++;
+    var keep = chooseKeep_(list, null);
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] !== keep) deleteMarkerEvent_(budget, list[i]);
+    }
+  }
+  Logger.log('dedupeDeadlineEvents: keys=' + keys + ', deleted=' + budget.deleted + ', left=' + budget.left);
 }
 
 function formatLocal_(d) {
