@@ -15,6 +15,7 @@ const PUBLIC_PREFIXES = [
   '/api/telegram/webhook',
   '/api/google/sync',
   '/api/google/waiting',
+  '/api/google/summary',
   '/api/google/mail-triage',
   '/api/trading/brief',
 ];

@@ -7,6 +7,7 @@ import { CALENDAR_VISIBLE_META_KEY, filterVisibleEvents } from '@/lib/logic/cale
 import { normalize } from '@/lib/logic/capture';
 import { checklist, type ChecklistItem } from '@/lib/logic/checklist';
 import { dday } from '@/lib/logic/dates';
+import { PRIVATE_IN_BODY, PRIVATE_TAG } from '@/lib/logic/private-tag';
 import { projectDetailMetaKey } from '@/lib/logic/project-detail';
 import { ROUTINE_DONE_PREFIX, ROUTINE_ITEMS_META_KEY, SEED_ROUTINES, routineCountMetaKey, routineDoneMetaKey, routineStatus, routineStreak, type RoutineItem } from '@/lib/logic/routines';
 import { TRADING_SUMMARY_META_KEY } from '@/lib/logic/trading';
@@ -333,9 +334,6 @@ const getRoutines = defineTool({
     return routineRows(repo, input.date ?? ctx.today);
   },
 });
-
-const PRIVATE_TAG = /^(비공개|private)$/i;
-const PRIVATE_IN_BODY = /#(비공개|private)(?![\p{L}\p{N}_-])/iu;
 
 const searchMemos = defineTool({
   name: 'search_memos',

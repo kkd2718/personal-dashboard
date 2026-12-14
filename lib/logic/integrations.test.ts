@@ -4,6 +4,11 @@ import { googleAccountsFromMeta, integrationRowInfo, staleGoogleAccounts } from 
 const NOW = '2026-09-26T12:00:00.000Z';
 
 describe('integrationRowInfo', () => {
+  it('summary: 12h old is ok, 14h old is stale', () => {
+    expect(integrationRowInfo('summary', { at: '2026-09-26T00:00:00.000Z' }, NOW).health).toBe('ok');
+    expect(integrationRowInfo('summary', { at: '2026-09-25T22:00:00.000Z' }, NOW).health).toBe('stale');
+  });
+
   it('renders "설정되지 않음" with unknown health when meta is null', () => {
     expect(integrationRowInfo('collector', null, NOW)).toEqual({
       health: 'unknown',

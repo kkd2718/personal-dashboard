@@ -26,8 +26,12 @@
  *   WORK_NAME      the name cell of YOUR row in that sheet. Only that row is read; only
  *                  {date, code} pairs are sent (never the name or other rows).
  *   WORK_MONTHS_BACK months before the current one to read (default 1)
+ *   WRITE_SUMMARY  'true' on ONE account (main) only: overwrite one Google Doc with the dashboard
+ *                  state summary twice a day (GET /api/google/summary)
+ *   SUMMARY_DOC_ID managed by the script (set on first run); clear it to create a new Doc
+ *   SUMMARY_TITLE  optional Doc title (default 'Command Center 요약 (자동)')
  *
- * Manual functions: setup, teardown, setupTriage, dedupeDeadlineEvents (removes duplicate
+ * Manual functions: setup, teardown, setupTriage, setupSummary, dedupeDeadlineEvents (removes duplicate
  * [CC:...] deadline events, capped per run — rerun until it logs left=0).
  */
 
@@ -59,12 +63,12 @@ function setup() {
   Logger.log('Setup complete: ran one sync and installed the hourly trigger. (Mail alerts: run setupTriage once.)');
 }
 
-/** Removes every trigger created by this script (hourly sync and the 5-minute triage). */
+/** Removes every trigger created by this script (hourly sync, 5-minute triage, summary export). */
 function teardown() {
   var triggers = ScriptApp.getProjectTriggers();
   for (var i = 0; i < triggers.length; i++) {
     var handler = triggers[i].getHandlerFunction();
-    if (handler === 'sync' || handler === 'triage') ScriptApp.deleteTrigger(triggers[i]);
+    if (handler === 'sync' || handler === 'triage' || handler === 'exportSummary') ScriptApp.deleteTrigger(triggers[i]);
   }
   Logger.log('Removed ' + triggers.length + ' trigger(s).');
 }
@@ -341,6 +345,62 @@ function collectWorkShifts_() {
     Logger.log('work: error ' + e.name);
     return null;
   }
+}
+
+/** Main account only: writes the dashboard summary once and installs the 06:30 / 18:30 KST triggers (idempotent). */
+function setupSummary() {
+  requireProps_();
+  if (getProp_('WRITE_SUMMARY', '') !== 'true') throw new Error('Set WRITE_SUMMARY=true (on ONE account) first.');
+  var wrote = exportSummary();
+  installSummaryTriggers_();
+  Logger.log(wrote
+    ? 'Summary setup complete: wrote once and installed 2 daily triggers.'
+    : 'Summary setup: first write FAILED (see the log above); the 2 daily triggers are installed and will retry.');
+}
+
+function installSummaryTriggers_() {
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === 'exportSummary') ScriptApp.deleteTrigger(triggers[i]);
+  }
+  [6, 18].forEach(function (h) {
+    ScriptApp.newTrigger('exportSummary').timeBased().atHour(h).nearMinute(30).everyDays(1).inTimezone('Asia/Seoul').create();
+  });
+}
+
+/** Fetches the rendered summary and overwrites the Doc. Leaves the last good Doc untouched on any failure.
+ * Returns true only when the Doc was written. */
+function exportSummary() {
+  var props = requireProps_();
+  if (getProp_('WRITE_SUMMARY', '') !== 'true') { Logger.log('exportSummary: WRITE_SUMMARY is not true, skipped'); return false; }
+  var res = UrlFetchApp.fetch(props.ccUrl.replace(/\/$/, '') + '/api/google/summary', {
+    method: 'get',
+    headers: { Authorization: 'Bearer ' + props.ccToken },
+    muteHttpExceptions: true,
+  });
+  var code = res.getResponseCode();
+  if (code !== 200) { Logger.log('exportSummary -> HTTP ' + code); return false; }
+  var body;
+  try { body = JSON.parse(res.getContentText()); } catch (e) { Logger.log('exportSummary: bad JSON'); return false; }
+  if (!body || body.ok !== true || typeof body.text !== 'string' || body.text.length === 0) { Logger.log('exportSummary: empty body'); return false; }
+  var doc = openSummaryDoc_();
+  if (!doc) return false;
+  doc.getBody().setText(body.text);
+  doc.saveAndClose();
+  Logger.log('exportSummary -> HTTP 200, chars=' + body.text.length);
+  return true;
+}
+
+/** Opens the stored Doc; creates one (in Drive root) only when no id is stored. A failed open never creates a duplicate. */
+function openSummaryDoc_() {
+  var id = getProp_('SUMMARY_DOC_ID', null);
+  if (id) {
+    try { return DocumentApp.openById(id); }
+    catch (e) { Logger.log('exportSummary: cannot open SUMMARY_DOC_ID (' + e.name + '); clear the property to recreate'); return null; }
+  }
+  var doc = DocumentApp.create(getProp_('SUMMARY_TITLE', 'Command Center 요약 (자동)'));
+  PropertiesService.getScriptProperties().setProperty('SUMMARY_DOC_ID', doc.getId());
+  return doc;
 }
 
 var CC_MARKER_RE = /\[CC:([^\]]+)\]/;
