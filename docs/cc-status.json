@@ -1,14 +1,21 @@
 {
-  "updatedAt": "2026-12-14T15:20:00+09:00",
-  "focus": "Duet 분담 1·2·4·6·7번 main 배포, Apps Script 반영·/ask 끄기 대기",
+  "updatedAt": "2026-12-14T15:35:00+09:00",
+  "focus": "Duet 분담 작업 전부 배포 완료 (1·2·4·5·6·7번), 사용자 확인만 남음",
   "next": [
-    "(사용자) 메인 계정 Code.gs 재붙여넣기 + Gmail API 서비스 + DUET_MEMO=true + setupMemo, [CC] 시험 메일",
-    "(사용자) dedupeDeadlineEvents 반복, WRITE_SUMMARY=true + setupSummary, Doc 폴더 이동",
-    "Drive 요약 확인 후 /ask 끄기(5번)",
-    "다음 일요일 주간 정리 미리보기 확인 → Duet 일요일 정리 끄기"
+    "다음 일요일 주간 정리 미리보기 확인 → Duet 일요일 정리 끄기",
+    "[CC] 메모 수집 실사용 확인",
+    "캘린더 중복 일정 정리 완료(left=0) 확인"
   ],
   "blockers": [],
   "done": [
+    {
+      "date": "2026-12-14",
+      "text": "/ask 기본 꺼짐(ASK_ENABLED=1로 재활성), 텔레그램 명령 메뉴 갱신"
+    },
+    {
+      "date": "2026-12-14",
+      "text": "Apps Script 두 계정 반영, Drive 요약 Doc 생성 확인(사용자)"
+    },
     {
       "date": "2026-12-14",
       "text": "Duet→대시보드 메모 수집([CC] 나에게 보낸 메일 → #duet 메모, 사칭 방지) 배포"
@@ -40,14 +47,6 @@
     {
       "date": "2026-11-02",
       "text": "cc-status 즉시 push(Stop 훅→/api/agent-inbox/status), 수집기 로그·재시도, /api/version 자동 새로고침"
-    },
-    {
-      "date": "2026-10-24",
-      "text": "홈 할 일: 잘린 제목 hover 전체 표시·탭 펼치기, 좁은 화면 프로젝트 칸 축소(60dc1ca·686906f)"
-    },
-    {
-      "date": "2026-10-24",
-      "text": "지난 할 일 정리: 완료 10·연기 5 (프로젝트 세션에 메모 전달)"
     }
   ],
   "checklist": [
@@ -336,7 +335,7 @@
     },
     {
       "text": "/ask 끄기(Drive 요약 확인 후)",
-      "status": "todo",
+      "status": "done",
       "section": "Duet 분담",
       "owner": "agent"
     },
@@ -354,7 +353,7 @@
     },
     {
       "text": "Apps Script 두 계정 Code.gs 반영 + setupSummary 실행",
-      "status": "todo",
+      "status": "done",
       "section": "Duet 분담",
       "owner": "me"
     }
