@@ -24,7 +24,7 @@ export default async function SettingsPage() {
   const today = todayKST();
   const now = new Date().toISOString();
 
-  const [collector, telegram, obsidian, googleMetaRaw, visibleCalendars, googleEvents, work, routineItems] = await Promise.all([
+  const [collector, telegram, obsidian, googleMetaRaw, visibleCalendars, googleEvents, work, summary, routineItems] = await Promise.all([
     repo.getMeta<IntegrationMeta>('integration:collector'),
     repo.getMeta<IntegrationMeta>('integration:telegram'),
     repo.getMeta<IntegrationMeta>('integration:obsidian'),
@@ -32,6 +32,7 @@ export default async function SettingsPage() {
     repo.getMeta<string[]>(CALENDAR_VISIBLE_META_KEY),
     repo.listCalendarEvents(addDaysStr(today, -30), addDaysStr(today, 60)),
     repo.getMeta<IntegrationMeta>('integration:work'),
+    repo.getMeta<IntegrationMeta>('integration:summary'),
     loadRoutineItems(repo),
   ]);
   const googleAccounts = googleAccountsFromMeta(googleMetaRaw);
@@ -62,6 +63,13 @@ export default async function SettingsPage() {
                 name="근무표"
                 health={integrationRowInfo('google', work, now).health}
                 sentence={`근무표 최근 동기화 ${relTime(work.at, now)}${work.detail ? ` · ${work.detail}` : ''}`}
+              />
+            )}
+            {summary && (
+              <IntegrationRow
+                name="Drive 요약"
+                health={integrationRowInfo('summary', summary, now).health}
+                sentence={`Drive 요약 최근 갱신 ${relTime(summary.at, now)}${summary.detail ? ` · ${summary.detail}` : ''}`}
               />
             )}
           </ul>
