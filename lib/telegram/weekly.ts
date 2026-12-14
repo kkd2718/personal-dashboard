@@ -5,10 +5,13 @@ import type { Jev, JevQuestion } from '@/lib/ai/jev';
 import { savePending, type PendingRepo } from '@/lib/ax/pending';
 import { confident } from '@/lib/logic/ax-intent';
 import { newShortId } from '@/lib/logic/ax-proposal';
+import { CALENDAR_VISIBLE_META_KEY } from '@/lib/logic/calendar';
 import { addDaysStr } from '@/lib/logic/dates';
 import { applyShift, rescheduleBase } from '@/lib/logic/ko-datetime';
 import {
+  buildNextWeek,
   buildWeeklyReview,
+  nextWeekRange,
   formatWeekly,
   isSunday,
   weeklyKeyboard,
@@ -16,7 +19,10 @@ import {
   type WeeklyItem,
   type WeeklyReview,
 } from '@/lib/logic/weekly-review';
+import { deadlinesForCalendar } from '@/lib/google/sync';
+import { WORK_SHIFTS_META_KEY, type WorkShiftsMeta } from '@/lib/logic/work';
 import { resolveProjectItem, type ChecklistRepo } from '@/lib/project-checklist';
+import type { Deadline } from '@/lib/types';
 import type { Repo } from '@/lib/repo';
 import type { InlineKeyboard } from '@/lib/telegram/client';
 import { loadProjectDue } from '@/lib/telegram/digest';
@@ -28,7 +34,7 @@ const PROJECT_OVERDUE_DAYS = 30;
 
 export type WeeklyRepo = PendingRepo &
   ChecklistRepo &
-  Pick<Repo, 'listTasks' | 'updateTask' | 'listDeadlines' | 'updateDeadline' | 'listProjects'>;
+  Pick<Repo, 'listTasks' | 'updateTask' | 'listDeadlines' | 'updateDeadline' | 'listProjects' | 'listReviews' | 'listCalendarEvents'>;
 
 type SendWithMarkup = (text: string, markup: InlineKeyboard) => Promise<{ ok: boolean }>;
 
@@ -57,6 +63,23 @@ async function addHints(repo: WeeklyRepo, jev: Jev, review: WeeklyReview, today:
   });
 }
 
+/** Next week's shifts + events; any failed read just omits the preview. */
+async function loadNextWeek(repo: WeeklyRepo, today: string, deadlines: Deadline[]): Promise<WeeklyReview['nextWeek']> {
+  try {
+    const { from, to } = nextWeekRange(today);
+    const [events, visible, work, reviews] = await Promise.all([
+      repo.listCalendarEvents(from, to),
+      repo.getMeta<string[]>(CALENDAR_VISIBLE_META_KEY),
+      repo.getMeta<WorkShiftsMeta>(WORK_SHIFTS_META_KEY),
+      repo.listReviews(),
+    ]);
+    const mirror = deadlinesForCalendar(deadlines, reviews, today).map((d) => d.title);
+    return buildNextWeek(today, work?.shifts ?? [], events, visible, mirror);
+  } catch {
+    return undefined;
+  }
+}
+
 /** At most once per KST day, Sundays only (`force` bypasses both). Nothing to review: no message,
  * but the day is still recorded. */
 export async function runWeekly(
@@ -75,7 +98,9 @@ export async function runWeekly(
     loadProjectDue(repo, today, PROJECT_OVERDUE_DAYS),
   ]);
   const review = buildWeeklyReview({ today, tasks, deadlines, projectDue, projects });
-  if (review.items.length === 0 && review.clusters.length === 0) {
+  const nextWeek = await loadNextWeek(repo, today, deadlines);
+  if (nextWeek) review.nextWeek = nextWeek;
+  if (review.items.length === 0 && review.clusters.length === 0 && !nextWeek) {
     await repo.setMeta(META_KEY, today);
     return 'skipped-empty';
   }

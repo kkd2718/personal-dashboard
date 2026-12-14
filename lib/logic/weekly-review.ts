@@ -1,11 +1,13 @@
 // Sunday weekly review: what slipped, what went stale, which
 // deadlines cluster next week. Pure.
-import { addDaysStr, dday, kstDateTime, weekdayOf } from '@/lib/logic/dates';
+import { addDaysStr, dday, kstDateTime, startOfIsoWeek, weekdayOf } from '@/lib/logic/dates';
+import { filterVisibleEvents } from '@/lib/logic/calendar';
+import { hideOffEvent, parseShift, type WorkShift } from '@/lib/logic/work';
 import { encodeCallback } from '@/lib/logic/ax-proposal';
 import type { DueChecklist } from '@/lib/logic/project-detail';
 import type { InlineKeyboard } from '@/lib/telegram/client';
 import { escapeHtml } from '@/lib/telegram/format';
-import type { Deadline, Project, Task } from '@/lib/types';
+import type { CalendarEvent, Deadline, Project, Task } from '@/lib/types';
 
 export type WeeklyItemRef =
   | { kind: 'task'; id: string }
@@ -26,6 +28,20 @@ export interface WeeklyReview {
   items: WeeklyItem[];
   more: number;
   clusters: Array<{ from: string; to: string; titles: string[] }>;
+  /** Optional: records saved before the preview existed have none. */
+  nextWeek?: NextWeek;
+}
+
+export interface NextWeekDay {
+  date: string;
+  shift: string | null;
+  events: Array<{ time: string | null; title: string }>;
+}
+
+export interface NextWeek {
+  from: string;
+  to: string;
+  days: NextWeekDay[];
 }
 
 export const WEEKLY_MAX_ITEMS = 10;
@@ -121,6 +137,47 @@ export function buildWeeklyReview(input: {
   };
 }
 
+/** The Monday-Sunday after `today` (Sunday: tomorrow..+7). */
+export function nextWeekRange(today: string): { from: string; to: string } {
+  const from = addDaysStr(startOfIsoWeek(today), 7);
+  return { from, to: addDaysStr(from, 6) };
+}
+
+/** Shifts + calendar events of next Mon-Sun. Drops invisible calendars, 알바 events, the `off`
+ * event on an off day, and all-day events that mirror a dashboard deadline (`mirrorTitles`).
+ * A multi-day event is listed on its first day in the week with a `(~M/D)` suffix. Empty days
+ * are omitted; returns undefined when the whole week is empty. */
+export function buildNextWeek(
+  today: string,
+  shifts: WorkShift[],
+  events: CalendarEvent[],
+  visibleCalendars: string[] | null,
+  mirrorTitles: string[] = []
+): NextWeek | undefined {
+  const { from, to } = nextWeekRange(today);
+  const mirror = new Set(mirrorTitles);
+  const visible = filterVisibleEvents(events, visibleCalendars).filter(
+    (e) => !e.title.includes('알바') && !(e.startTime === null && mirror.has(e.title))
+  );
+  const days: NextWeekDay[] = [];
+  for (let i = 0; i < 7; i++) {
+    const date = addDaysStr(from, i);
+    const shift = shifts.find((s) => s.date === date) ?? null;
+    const dayEvents = hideOffEvent(
+      visible.filter((e) => e.endDate >= date && e.startDate <= date && (date === from ? true : e.startDate === date)),
+      shift
+    )
+      .map((e) => ({
+        time: e.startTime,
+        title: e.endDate > e.startDate && e.endDate > date ? `${e.title} (~${md(e.endDate)})` : e.title,
+      }))
+      .sort((a, b) => (a.time ?? '').localeCompare(b.time ?? '') || a.title.localeCompare(b.title));
+    const label = shift ? parseShift(shift.code, shift.date).label : null;
+    if (label || dayEvents.length > 0) days.push({ date, shift: label, events: dayEvents });
+  }
+  return days.length > 0 ? { from, to, days } : undefined;
+}
+
 const MARK: Record<WeeklyItem['state'], string> = { open: '', done: '✅ ', postponed: '⏩ ', dropped: '✖ ' };
 const HINT: Record<NonNullable<WeeklyItem['hint']>, string> = { keep: '', postpone: ' ⏩?', drop: ' 🗑?' };
 /** Shortens before escaping so an HTML entity is never cut in half. */
@@ -143,7 +200,23 @@ export function formatWeekly(r: WeeklyReview, today: string): string {
     const range = c.from === c.to ? md(c.from) : `${md(c.from)}–${md(c.to)}`;
     lines.push(`📌 마감 몰림 ${range}: ${c.titles.map((t) => clip(t, 40)).join(', ')}`);
   }
+  if (r.nextWeek && r.nextWeek.days.length > 0) {
+    lines.push('', '<b>📅 다음 주</b>');
+    for (const d of r.nextWeek.days) lines.push(nextWeekLine(d));
+  }
   return lines.join('\n');
+}
+
+const DAY_NAMES = '일월화수목금토';
+const MAX_DAY_EVENTS = 4;
+
+function nextWeekLine(d: NextWeekDay): string {
+  const bits: string[] = [];
+  if (d.shift) bits.push(clip(d.shift, 40));
+  const shown = d.events.slice(0, MAX_DAY_EVENTS).map((e) => `${e.time ?? '종일'} ${clip(e.title, 40)}`);
+  if (d.events.length > MAX_DAY_EVENTS) shown.push(`외 ${d.events.length - MAX_DAY_EVENTS}건`);
+  if (shown.length > 0) bits.push(shown.join(', '));
+  return `${DAY_NAMES[weekdayOf(d.date)]} ${md(d.date)} · ${bits.join(' · ')}`;
 }
 
 /** One row per still-open item: [n ✅, n +1주, n ✖]; no rows once everything is handled. */
