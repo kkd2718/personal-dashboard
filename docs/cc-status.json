@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-20T11:10:00+09:00",
-  "focus": "논문 다이제스트 전용 봇 전달 구현(feat/paper-digest), 머지 확인 대기",
+  "updatedAt": "2026-12-20T11:20:00+09:00",
+  "focus": "논문 다이제스트 전달 배포·Apps Script 반영 완료, 첫 실제 발송(내일 08:10) 확인 대기",
   "next": [
-    "feat/paper-digest 머지 확인 → 메인 계정 Code.gs 교체 + PAPER_DIGEST=true + setupPaperDigest + paperDigestNow(rejected=0 확인)",
+    "내일 08:10 이후 논문 봇 첫 전달 확인(로그 sent>=1, rejected=0)",
     "2027-03 PAPER_DIGEST_AT 05:45로 변경",
     "다음 일요일 주간 정리 미리보기 확인 → Duet 일요일 정리 끄기",
     "[CC] 메모 수집 실사용 확인",
@@ -369,13 +369,13 @@
     },
     {
       "text": "논문 다이제스트 전용 봇 전달",
-      "status": "doing",
+      "status": "done",
       "section": "Duet 분담",
       "owner": "agent"
     },
     {
       "text": "논문 다이제스트 Apps Script 반영·첫 실행 확인",
-      "status": "todo",
+      "status": "doing",
       "section": "Duet 분담",
       "owner": "me"
     }
