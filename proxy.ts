@@ -18,6 +18,7 @@ const PUBLIC_PREFIXES = [
   '/api/google/summary',
   '/api/google/memo',
   '/api/google/mail-triage',
+  '/api/google/paper-digest',
   '/api/trading/brief',
 ];
 

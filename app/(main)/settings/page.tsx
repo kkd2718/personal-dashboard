@@ -24,7 +24,7 @@ export default async function SettingsPage() {
   const today = todayKST();
   const now = new Date().toISOString();
 
-  const [collector, telegram, obsidian, googleMetaRaw, visibleCalendars, googleEvents, work, summary, memo, routineItems] = await Promise.all([
+  const [collector, telegram, obsidian, googleMetaRaw, visibleCalendars, googleEvents, work, summary, memo, paper, routineItems] = await Promise.all([
     repo.getMeta<IntegrationMeta>('integration:collector'),
     repo.getMeta<IntegrationMeta>('integration:telegram'),
     repo.getMeta<IntegrationMeta>('integration:obsidian'),
@@ -34,6 +34,7 @@ export default async function SettingsPage() {
     repo.getMeta<IntegrationMeta>('integration:work'),
     repo.getMeta<IntegrationMeta>('integration:summary'),
     repo.getMeta<IntegrationMeta>('integration:memo'),
+    repo.getMeta<IntegrationMeta>('integration:paper'),
     loadRoutineItems(repo),
   ]);
   const googleAccounts = googleAccountsFromMeta(googleMetaRaw);
@@ -78,6 +79,13 @@ export default async function SettingsPage() {
                 name="Duet 메모"
                 health={integrationRowInfo('memo', memo, now).health}
                 sentence={`Duet 메모 최근 수신 ${relTime(memo.at, now)}${memo.detail ? ` · ${memo.detail}` : ''}`}
+              />
+            )}
+            {paper && (
+              <IntegrationRow
+                name="논문 다이제스트"
+                health={integrationRowInfo('paper', paper, now).health}
+                sentence={`논문 다이제스트 최근 전달 ${relTime(paper.at, now)}${paper.detail ? ` · ${paper.detail}` : ''}`}
               />
             )}
           </ul>

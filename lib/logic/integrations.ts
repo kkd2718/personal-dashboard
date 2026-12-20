@@ -2,7 +2,7 @@ import { relTime } from '@/lib/logic/dates';
 
 /** Shape written to app_meta['integration:<name>']. Read by the settings 연동 상태 rows.
  * Writers: collector -> /api/ingest, google:<account> -> /api/google/sync,
- * summary -> /api/google/summary, memo -> /api/google/memo,
+ * summary -> /api/google/summary, memo -> /api/google/memo, paper -> /api/google/paper-digest,
  * obsidian -> /api/capture (source obsidian), telegram -> webhook/digest sends. */
 export interface IntegrationMeta {
   at: string; // ISO timestamp of last successful activity
@@ -24,6 +24,7 @@ const STALE_HOURS: Record<string, number | null> = {
   obsidian: 3,
   summary: 13, // two runs a day, +-15 min
   memo: null, // event-driven: only written when a memo arrives
+  paper: 30, // one digest a day
   telegram: null,
 };
 

@@ -36,8 +36,15 @@
  *   MEMO_LABEL     label added to handled threads (default 'cc-memo/done'; 'none' = no label)
  *   MEMO_ALIASES   optional comma list of your send-as addresses besides the account's own
  *   MEMO_LAST      managed by the script (epoch seconds of the newest memo handled)
+ *   PAPER_DIGEST   'true' on ONE account (main) only: relay self-sent '[Paper Digest] YYYY-MM-DD' mails to the
+ *                  paper Telegram bot (rides on the 5-minute triage run; needs the Gmail API advanced service)
+ *   PAPER_DIGEST_AT 'HH:mm' KST from which the relay runs (default '08:10'; invalid -> default)
+ *   PAPER_DIGEST_GRACE_MIN minutes after PAPER_DIGEST_AT before a missing digest is reported (default 30)
+ *   PAPER_DIGEST_LABEL label added (and the mail archived) once relayed (default 'paper-digest/sent')
+ *   PAPER_DIGEST_DAYS catch-up window in days (default 7)
+ *   PAPER_RETRY_AT, PAPER_DONE_DATE, PAPER_MISSING_DATE   managed by the script
  *
- * Manual functions: setup, teardown, setupTriage, setupSummary, setupMemo, dedupeDeadlineEvents (removes duplicate
+ * Manual functions: setup, teardown, setupTriage, setupSummary, setupMemo, setupPaperDigest, paperDigestNow, dedupeDeadlineEvents (removes duplicate
  * [CC:...] deadline events, capped per run — rerun until it logs left=0).
  */
 
@@ -218,8 +225,8 @@ function installMailTrigger_() {
   ScriptApp.newTrigger('triage').timeBased().everyMinutes(5).create();
 }
 
-/** Every 5 minutes: inbox triage, then (main account, DUET_MEMO=true) Duet memo collection. Memos run in a
- * `finally` so they are not held back by an early return or an error in triage. */
+/** Every 5 minutes: inbox triage, then (main account) Duet memo collection and the paper digest relay. They run in
+ * `finally` blocks so they are not held back by an early return or an error in triage; neither throws. */
 function triage() {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(0)) return; // a previous run is still going
@@ -229,6 +236,7 @@ function triage() {
       triageInbox_(props);
     } finally {
       if (getProp_('DUET_MEMO', '') === 'true') collectMemos_(props);
+      if (getProp_('PAPER_DIGEST', '') === 'true') paperDigest_(props, false);
     }
   } finally {
     lock.releaseLock();
@@ -442,6 +450,163 @@ function labelMemoThreads_(response, entries) {
     });
   } catch (e) {
     Logger.log('memo: label error ' + e.name);
+  }
+}
+
+/** Main account only: validates PAPER_DIGEST_AT, checks the Gmail advanced service and makes sure the 5-minute
+ * trigger exists (the relay rides on `triage`). Sends nothing. */
+function setupPaperDigest() {
+  requireProps_();
+  if (getProp_('PAPER_DIGEST', '') !== 'true') throw new Error('Set PAPER_DIGEST=true (on ONE account) first.');
+  if (typeof Gmail === 'undefined') throw new Error('Enable the Gmail advanced service (Services > Gmail API) first.');
+  var at = paperAt_();
+  installMailTrigger_();
+  Logger.log('Paper digest setup complete: the relay runs on the 5-minute trigger from ' + at + ' KST.');
+}
+
+/** Manual test: runs one relay pass now, ignoring the time gate and the retry/done markers. */
+function paperDigestNow() {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(30000)) { Logger.log('paper: another run holds the lock'); return; }
+  try {
+    paperDigest_(requireProps_(), true);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** PAPER_DIGEST_AT as 'HH:mm', falling back to 08:10 when invalid. */
+function paperAt_() {
+  var at = getProp_('PAPER_DIGEST_AT', '08:10');
+  if (/^([01]\d|2[0-3]):[0-5]\d$/.test(at)) return at;
+  Logger.log('paper: invalid PAPER_DIGEST_AT, using 08:10');
+  return '08:10';
+}
+
+function hmToMin_(hm) {
+  return Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5));
+}
+
+function kstNow_() {
+  var now = new Date();
+  return {
+    date: Utilities.formatDate(now, 'Asia/Seoul', 'yyyy-MM-dd'),
+    hm: Utilities.formatDate(now, 'Asia/Seoul', 'HH:mm'),
+  };
+}
+
+/** Label id for `name` (created if missing); labelling is per message through the Gmail service, not per thread. */
+function paperLabelId_(name) {
+  if (!GmailApp.getUserLabelByName(name)) GmailApp.createLabel(name);
+  var labels = Gmail.Users.Labels.list('me').labels || [];
+  for (var i = 0; i < labels.length; i++) {
+    if (labels[i].name === name) return labels[i].id;
+  }
+  throw new Error('label not found');
+}
+
+function paperPost_(props, payload) {
+  var response = UrlFetchApp.fetch(props.ccUrl.replace(/\/$/, '') + '/api/google/paper-digest', {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + props.ccToken },
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true,
+  });
+  return response.getResponseCode();
+}
+
+/** Paper digest relay: self-sent '[Paper Digest] YYYY-MM-DD' mails (message-level SENT, owner From, to-self only) ->
+ * POST /api/google/paper-digest, oldest first; on 200 the message gets the done label and leaves the inbox (never
+ * deleted or trashed). Missing digest -> one {missing} post per day after AT + grace. Never throws; logs counts and
+ * HTTP status only. `force` ignores the time gate and the retry/done markers. */
+function paperDigest_(props, force) {
+  try {
+    if (typeof Gmail === 'undefined') { Logger.log('paper: Gmail advanced service not enabled'); return; }
+    var started = Date.now();
+    var nowSec = Math.floor(started / 1000);
+    var k = kstNow_();
+    var at = paperAt_();
+    var store = PropertiesService.getScriptProperties();
+    if (!force) {
+      if (k.hm < at) return;
+      if (getProp_('PAPER_DONE_DATE', '') === k.date) return;
+      if ((Number(getProp_('PAPER_RETRY_AT', '')) || 0) > nowSec) return;
+    }
+
+    var days = Number(getProp_('PAPER_DIGEST_DAYS', '7')) || 7;
+    var owners = memoOwners_();
+    var labelName = getProp_('PAPER_DIGEST_LABEL', 'paper-digest/sent');
+    var labelId = paperLabelId_(labelName);
+    var list = Gmail.Users.Messages.list('me', { q: 'in:sent subject:"Paper Digest" newer_than:' + days + 'd', maxResults: 50 });
+    var ids = list.messages || [];
+
+    var pending = [];
+    var seenDates = {};
+    var rejected = 0;
+    for (var i = 0; i < ids.length; i++) {
+      var msg = Gmail.Users.Messages.get('me', ids[i].id, {
+        format: 'metadata',
+        metadataHeaders: ['From', 'To', 'Cc', 'Bcc', 'Subject'],
+      });
+      var labels = msg.labelIds || [];
+      if (labels.indexOf('SENT') === -1 || labels.indexOf('SPAM') !== -1 || labels.indexOf('TRASH') !== -1) { rejected++; continue; }
+      var subject = headerValue_(msg, 'Subject');
+      var m = /^\s*\[Paper Digest\]\s+(\d{4}-\d{2}-\d{2})\s*$/i.exec(subject);
+      if (!m || m[1] > k.date) { rejected++; continue; }
+      var from = headerAddresses_(headerValue_(msg, 'From'))[0];
+      if (!from || owners.indexOf(from) === -1) { rejected++; continue; }
+      var to = headerAddresses_(headerValue_(msg, 'To'));
+      var everyone = to.concat(headerAddresses_(headerValue_(msg, 'Cc')), headerAddresses_(headerValue_(msg, 'Bcc')));
+      if (to.length === 0 || !allIn_(everyone, owners)) { rejected++; continue; }
+      seenDates[m[1]] = true;
+      if (labels.indexOf(labelId) !== -1) continue; // already relayed
+      pending.push({ id: ids[i].id, threadId: ids[i].threadId, date: m[1], sec: Math.floor(Number(msg.internalDate) / 1000), from: from, subject: subject });
+    }
+
+    pending.sort(function (a, b) { return a.sec - b.sec; });
+    var sent = 0;
+    var code = 0;
+    var failed = false;
+    var timedOut = false;
+    for (var n = 0; n < pending.length; n++) {
+      if (Date.now() - started > 210000) { timedOut = true; break; }
+      var p = pending[n];
+      var body = GmailApp.getMessageById(p.id).getPlainBody() || '';
+      var payload = {
+        account: props.account,
+        messageId: p.id,
+        threadId: p.threadId,
+        from: p.from,
+        subject: p.subject.slice(0, 300),
+        date: p.date,
+        body: body.slice(0, 60000),
+        truncated: body.length > 60000,
+      };
+      code = paperPost_(props, payload);
+      for (var tries = 0; code === 202 && tries < 4 && Date.now() - started <= 300000; tries++) code = paperPost_(props, payload);
+      if (code !== 200) { failed = true; break; }
+      Gmail.Users.Messages.modify({ addLabelIds: [labelId], removeLabelIds: ['INBOX'] }, 'me', p.id);
+      sent++;
+    }
+
+    var missing = false;
+    if (failed) {
+      store.setProperty('PAPER_RETRY_AT', String(nowSec + 600));
+    } else if (!timedOut) {
+      if (seenDates[k.date]) {
+        store.setProperty('PAPER_DONE_DATE', k.date);
+        store.deleteProperty('PAPER_RETRY_AT');
+      } else if (hmToMin_(k.hm) >= hmToMin_(at) + (Number(getProp_('PAPER_DIGEST_GRACE_MIN', '30')) || 0) &&
+                 getProp_('PAPER_MISSING_DATE', '') !== k.date) {
+        var mc = paperPost_(props, { account: props.account, missing: k.date });
+        if (mc === 200) { store.setProperty('PAPER_MISSING_DATE', k.date); missing = true; }
+        code = mc;
+      }
+    }
+    Logger.log('paper -> sent=' + sent + ', pending=' + (pending.length - sent) + ', rejected=' + rejected + ', last HTTP ' + code + (missing ? ', missing' : ''));
+  } catch (e) {
+    Logger.log('paper: error ' + e.name);
   }
 }
 

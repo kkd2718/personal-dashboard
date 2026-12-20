@@ -139,6 +139,29 @@ Duet 쪽 규칙: 나 자신에게 보내기, 제목은 `[CC]`로 시작, 메모�
 제목이 `[CC]`인지 다시 확인합니다. 인용·전달된 본문과 서명은 잘리고, 첨부 파일명은 지워지며, 메모당 2000자·하루 50건까지입니다.
 메모는 인박스로만 들어가고(에이전트에 자동 전달되지 않음) `#duet` 태그가 붙습니다. 설정 > 연동 상태에 `Duet 메모` 행이 생깁니다.
 
+## 논문 다이제스트 전달 (선택, main 계정만)
+
+Duet가 매일 나 자신에게 보내는 `[Paper Digest] YYYY-MM-DD` 메일을 **논문 전용 텔레그램 봇**으로 전달합니다(Command Center 봇과 별개). 5분 트리거 `triage`에
+시간 조건(`PAPER_DIGEST_AT`, KST)을 걸어 얹혀 돌아서 새 트리거는 없고, 전송이 실패하면 10분 뒤 자동 재시도합니다.
+
+1. BotFather에서 `/newbot`으로 새 봇을 만들고 토큰을 받습니다. 새 봇과의 대화에서 `/start`를 보냅니다.
+2. 브라우저에서 `https://api.telegram.org/bot<TOKEN>/getUpdates`를 열어 `chat.id`를 찾습니다.
+3. Vercel(서버) 환경변수에 `PAPER_BOT_TOKEN`, `PAPER_CHAT_ID`를 넣고 재배포합니다. 토큰은 Command Center 봇과 달라야 합니다(같으면 거부). `OWNER_EMAILS`도 필요합니다.
+4. Apps Script: **서비스(+)** → **Gmail API** 추가(Duet 메모와 같음). main 계정 스크립트 속성에 `PAPER_DIGEST` = `true`.
+5. `setupPaperDigest`를 한 번 실행(설정 검사 + 5분 트리거 확인, 아무것도 보내지 않음). 시험은 `paperDigestNow`(시간 조건·완료 표시를 무시하고 한 번 실행) —
+   실행 로그의 `rejected=0`이면 Duet 메일에 보낸편지함(`SENT`) 라벨이 붙어 있다는 뜻입니다. `rejected`가 늘면 메일이 "내가 보낸 것"으로 인식되지 않는 겁니다.
+6. 이후 3월부터 Duet 발송이 05:30쯤으로 당겨지면 속성 `PAPER_DIGEST_AT`을 `05:45`로 바꾸세요(코드 수정 없음).
+
+속성: `PAPER_DIGEST_AT`(기본 `08:10`, `HH:mm` KST), `PAPER_DIGEST_GRACE_MIN`(기본 `30`, 이 시간까지 메일이 없으면 "안 왔어요" 알림), `PAPER_DIGEST_LABEL`(기본 `paper-digest/sent`),
+`PAPER_DIGEST_DAYS`(기본 `7`, 놓친 날 따라잡기 범위). `PAPER_RETRY_AT`/`PAPER_DONE_DATE`/`PAPER_MISSING_DATE`는 스크립트가 관리합니다.
+
+동작: 보낸편지함 라벨(메시지 단위)이 있고 보낸이·받는이가 모두 나, 제목이 정확히 `[Paper Digest] YYYY-MM-DD`인 메일만 오래된 것부터 전달합니다.
+서버는 본문을 `=====`(5개 이상) 줄 기준으로 나눠(긴 조각은 4000자 단위) 한 조각씩 보내고, 첫 메시지에 `📚 날짜`가 붙습니다. 중간에 실패하면 보낸 조각은 다시 보내지 않고 이어서 보냅니다.
+전달이 끝난 메일에는 `paper-digest/sent` 라벨이 붙고 받은편지함에서 보관 처리됩니다(삭제·휴지통 이동 없음). 본문은 서버에 저장하지 않고 로그에도 남기지 않습니다.
+
+알림(Command Center 봇, 하루 종류별 1회, 본문·제목 없음): `📭` 오늘 메일이 `PAPER_DIGEST_AT` + 유예 시간까지 안 옴, `⚠️` 전송 실패(복구 불가능한 오류이거나 두 번째 실패일 때), `⚠️` 논문 봇 미설정.
+설정 > 연동 상태에 `논문 다이제스트` 행이 생깁니다. `teardown`은 5분 트리거를 지우므로 이 전달도 함께 멈춥니다.
+
 ## 4. 중지하려면
 
 Apps Script 편집기에서 함수 선택 드롭다운에서 `teardown` 선택 → 실행. 시간 기반 트리거가
