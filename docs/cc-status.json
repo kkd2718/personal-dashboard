@@ -1,7 +1,9 @@
 {
-  "updatedAt": "2026-12-16T10:10:00+09:00",
-  "focus": "Duet 분담 작업 전부 배포 완료 (1·2·4·5·6·7번), 사용자 확인만 남음",
+  "updatedAt": "2026-12-20T11:10:00+09:00",
+  "focus": "논문 다이제스트 전용 봇 전달 구현(feat/paper-digest), 머지 확인 대기",
   "next": [
+    "feat/paper-digest 머지 확인 → 메인 계정 Code.gs 교체 + PAPER_DIGEST=true + setupPaperDigest + paperDigestNow(rejected=0 확인)",
+    "2027-03 PAPER_DIGEST_AT 05:45로 변경",
     "다음 일요일 주간 정리 미리보기 확인 → Duet 일요일 정리 끄기",
     "[CC] 메모 수집 실사용 확인",
     "캘린더 중복 일정 정리 완료(left=0) 확인",
@@ -9,6 +11,10 @@
   ],
   "blockers": [],
   "done": [
+    {
+      "date": "2026-12-20",
+      "text": "논문 다이제스트 전달: [Paper Digest] 메일 → 논문 전용 봇(분할·이어보내기·라벨+보관, 누락/실패 알림), PAPER_* Vercel 환경변수 설정(88838a0, 브랜치)"
+    },
     {
       "date": "2026-12-16",
       "text": "\"암기 문제 풀이\"·\"암기 오늘의 공부\" 루틴 일시 중지(설정 종료일 12/15, 코드 변경 없음)"
@@ -44,10 +50,6 @@
     {
       "date": "2026-12-08",
       "text": "트레이딩 데몬 경고를 /api/health status 기준으로(pending·휴장 오경보 제거, TS·수집기 동일성 테스트, 1586c66)"
-    },
-    {
-      "date": "2026-11-02",
-      "text": "Vercel 리전 iad1→icn1 + 홈 RSC 157→92KB·병렬 조회: 홈 3~5초→0.6초"
     }
   ],
   "checklist": [
@@ -364,6 +366,18 @@
       "section": "루틴",
       "owner": "me",
       "due": "2027-03-01"
+    },
+    {
+      "text": "논문 다이제스트 전용 봇 전달",
+      "status": "doing",
+      "section": "Duet 분담",
+      "owner": "agent"
+    },
+    {
+      "text": "논문 다이제스트 Apps Script 반영·첫 실행 확인",
+      "status": "todo",
+      "section": "Duet 분담",
+      "owner": "me"
     }
   ]
 }
