@@ -36,17 +36,15 @@ export interface SendResult {
 
 export type InlineKeyboard = { inline_keyboard: Array<Array<{ text: string; callback_data: string }>> };
 
-/** Shared Bot API call: config check, dev guard, 5 s timeout, never throws. */
-async function call(method: string, body: Record<string, unknown>): Promise<SendResult> {
-  const config = telegramConfig();
-  if (!config) return { ok: false, error: 'not configured' };
+/** Bot API call for any bot token: dev guard, 5 s timeout, never throws. */
+export async function botApiCall(token: string, method: string, body: Record<string, unknown>): Promise<SendResult> {
   // `next dev` reads the same .env.local as production, so local test posts once sent
   // real alerts (a fictional E2E revision mail reached the owner). Opt in explicitly.
   if (process.env.NODE_ENV === 'development' && process.env.TELEGRAM_DEV_SEND !== '1') {
     return { ok: false, error: 'dev: not sent (set TELEGRAM_DEV_SEND=1)' };
   }
   try {
-    const res = await fetch(`https://api.telegram.org/bot${config.token}/${method}`, {
+    const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
@@ -67,6 +65,13 @@ async function call(method: string, body: Record<string, unknown>): Promise<Send
   } catch {
     return { ok: false, error: 'network error' };
   }
+}
+
+/** Command Center bot call: config check, then botApiCall. */
+async function call(method: string, body: Record<string, unknown>): Promise<SendResult> {
+  const config = telegramConfig();
+  if (!config) return { ok: false, error: 'not configured' };
+  return botApiCall(config.token, method, body);
 }
 
 /** Tag-free text for the retry after Telegram rejected the HTML. */
