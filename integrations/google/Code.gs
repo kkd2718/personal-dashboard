@@ -40,7 +40,7 @@
  *                  paper Telegram bot (rides on the 5-minute triage run; needs the Gmail API advanced service)
  *   PAPER_DIGEST_AT 'HH:mm' KST from which the relay runs (default '08:10'; invalid -> default)
  *   PAPER_DIGEST_GRACE_MIN minutes after PAPER_DIGEST_AT before a missing digest is reported (default 30)
- *   PAPER_DIGEST_LABEL label added (and the mail archived) once relayed (default 'paper-digest/sent')
+ *   PAPER_DIGEST_LABEL label added (and the mail moved to trash) once relayed (default 'paper-digest/sent')
  *   PAPER_DIGEST_DAYS catch-up window in days (default 7)
  *   PAPER_RETRY_AT, PAPER_DONE_DATE, PAPER_MISSING_DATE   managed by the script
  *
@@ -517,8 +517,9 @@ function paperPost_(props, payload) {
 }
 
 /** Paper digest relay: self-sent '[Paper Digest] YYYY-MM-DD' mails (message-level SENT, owner From, to-self only) ->
- * POST /api/google/paper-digest, oldest first; on 200 the message gets the done label and leaves the inbox (never
- * deleted or trashed). Missing digest -> one {missing} post per day after AT + grace. Never throws; logs counts and
+ * POST /api/google/paper-digest, oldest first; on 200 the message gets the done label and is moved to trash (Gmail
+ * purges it after 30 days; failed mails stay untouched, nothing is deleted permanently). Trashed mails that carry the
+ * done label still count as seen for the missing check. Missing digest -> one {missing} post per day after AT + grace. Never throws; logs counts and
  * HTTP status only. `force` ignores the time gate and the retry/done markers. */
 function paperDigest_(props, force) {
   try {
@@ -538,7 +539,7 @@ function paperDigest_(props, force) {
     var owners = memoOwners_();
     var labelName = getProp_('PAPER_DIGEST_LABEL', 'paper-digest/sent');
     var labelId = paperLabelId_(labelName);
-    var list = Gmail.Users.Messages.list('me', { q: 'in:sent subject:"Paper Digest" newer_than:' + days + 'd', maxResults: 50 });
+    var list = Gmail.Users.Messages.list('me', { q: 'in:sent subject:"Paper Digest" newer_than:' + days + 'd', maxResults: 50, includeSpamTrash: true });
     var ids = list.messages || [];
 
     var pending = [];
@@ -550,7 +551,8 @@ function paperDigest_(props, force) {
         metadataHeaders: ['From', 'To', 'Cc', 'Bcc', 'Subject'],
       });
       var labels = msg.labelIds || [];
-      if (labels.indexOf('SENT') === -1 || labels.indexOf('SPAM') !== -1 || labels.indexOf('TRASH') !== -1) { rejected++; continue; }
+      if (labels.indexOf('SENT') === -1 || labels.indexOf('SPAM') !== -1) { rejected++; continue; }
+      if (labels.indexOf('TRASH') !== -1 && labels.indexOf(labelId) === -1) { rejected++; continue; } // trashed by hand, not by this relay
       var subject = headerValue_(msg, 'Subject');
       var m = /^\s*\[Paper Digest\]\s+(\d{4}-\d{2}-\d{2})\s*$/i.exec(subject);
       if (!m || m[1] > k.date) { rejected++; continue; }
@@ -567,6 +569,7 @@ function paperDigest_(props, force) {
     pending.sort(function (a, b) { return a.sec - b.sec; });
     var sent = 0;
     var code = 0;
+    var housekeepFailed = 0;
     var failed = false;
     var timedOut = false;
     for (var n = 0; n < pending.length; n++) {
@@ -586,8 +589,13 @@ function paperDigest_(props, force) {
       code = paperPost_(props, payload);
       for (var tries = 0; code === 202 && tries < 4 && Date.now() - started <= 300000; tries++) code = paperPost_(props, payload);
       if (code !== 200) { failed = true; break; }
-      Gmail.Users.Messages.modify({ addLabelIds: [labelId], removeLabelIds: ['INBOX'] }, 'me', p.id);
       sent++;
+      try {
+        Gmail.Users.Messages.modify({ addLabelIds: [labelId] }, 'me', p.id);
+        Gmail.Users.Messages.trash('me', p.id);
+      } catch (e2) {
+        housekeepFailed++; // the server's paper:sent makes a replay a no-op
+      }
     }
 
     var missing = false;
@@ -604,7 +612,7 @@ function paperDigest_(props, force) {
         code = mc;
       }
     }
-    Logger.log('paper -> sent=' + sent + ', pending=' + (pending.length - sent) + ', rejected=' + rejected + ', last HTTP ' + code + (missing ? ', missing' : ''));
+    Logger.log('paper -> sent=' + sent + ', pending=' + (pending.length - sent) + ', rejected=' + rejected + ', last HTTP ' + code + (housekeepFailed ? ', trash failed=' + housekeepFailed : '') + (missing ? ', missing' : ''));
   } catch (e) {
     Logger.log('paper: error ' + e.name);
   }
