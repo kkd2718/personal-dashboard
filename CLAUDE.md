@@ -83,7 +83,7 @@ anon/authenticated get nothing) — see `docs/reviews/plan-advice.md` §5 for wh
 - `POST /api/google/paper-digest` (`GOOGLE_SYNC_TOKEN`) — the main account's `triage` run (gated at `PAPER_DIGEST_AT`, KST) posts self-sent
   `[Paper Digest] YYYY-MM-DD` mails (SENT label + owner checks as for Duet memos); the server splits on `=====` lines (+4000-char plain
   splits) and sends to a separate bot (`PAPER_BOT_TOKEN`/`PAPER_CHAT_ID`, `lib/telegram/paper-bot.ts`) with per-message resume
-  (`paper:progress:<id>`); 200 => script labels `paper-digest/sent` + archives. Missing/failed => one CC-bot line per day.
+  (`paper:progress:<id>`); 200 => script labels `paper-digest/sent` + moves it to trash. Missing/failed => one CC-bot line per day.
 - `GET /api/export` (session required) — full JSON dump of every table (Supabase free tier has no
   automated backups).
 - `GET /api/cron/daily` (`CRON_SECRET`, called by Vercel — see `vercel.json`) — daily heartbeat.
